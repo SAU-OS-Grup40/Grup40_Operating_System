@@ -1,0 +1,18 @@
+# Derleme ve ara çıktı dosyaları
+build/
+*.o
+*.d
+*.exe
+sim
+
+# Geçici test ve yedek dosyaları
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# IDE / Editör yerel ayarları
+.vscode/
+.idea/
