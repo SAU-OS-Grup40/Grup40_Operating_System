@@ -1,0 +1,2 @@
+experiment,elapsed_sec,cpu_time_ms,cpu_usage_percent,total_produced,total_consumed,produce_throughput,consume_throughput,total_throughput,avg_producer_wait_ms,avg_consumer_wait_ms,avg_lock_wait_ms,total_thread_block_ms,avg_thread_block_ms,max_thread_block_ms,total_contention_events,deadlock_count,deadlocks_per_min
+"deney3_kurtarmasiz",60.076,94.160,0.157,2,0,0.033,0.000,0.033,0.000,0.000,0.0000,0.000,0.000,0.000,0,1,0.999

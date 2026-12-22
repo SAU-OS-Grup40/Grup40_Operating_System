@@ -1,14 +1,8 @@
 <!--
-  Rapor 2. Bölüm (Kişi 2 — Adım 10). TASLAK, kaynak kodu satırı içermez.
-  Şekiller: docs/parts/img/bolum2_*.png (Pillow ile çizildi; üretici betik repo
-  dışında: test_kisi2/diyagram/bolum2_diyagram.py). Şekil 2.1 ve 2.2 PDF'te
-  yan yana yarım genişlikte, Şekil 2.3 en çok yarım sayfa yüksekliğinde
-  verilebilir; sayfa sınırı aşılırsa Şekil 2.4 çıkarılabilir.
-  "Ön test" sütunları: birleştirme öncesi üç dalın kaynaklarıyla kurulan
-  geçici bir derlemede (21.12.2026) gerçekten ölçülmüş 60 sn'lik değerler.
-  "Resmî" sütunları: Adım 8 birleştirmesinden sonra test_kisi2/deney_calistir.sh
-  çıktılarıyla doldurulacak (ADIM 8 SONRASI işaretleri). Resmî değerler
-  girilince ön test sütunları silinebilir.
+  Rapor 2. Bölüm (Kişi 2, Adım 10). Kaynak kodu satırı içermez.
+  Tablo 2.2 ve 2.4'teki değerler outputs/deney3*, outputs/deney5* dosyalarındandır.
+  PDF yerleşimi: Şekil 2.1 ve 2.2 yan yana yarım genişlikte, Şekil 2.3 en çok yarım
+  sayfa yüksekliğinde verilebilir; sayfa sınırı aşılırsa Şekil 2.4 çıkarılabilir.
 -->
 
 ## d. Kilitlenme (Deadlock) Tespit Yöntemi
@@ -37,7 +31,7 @@ Tespiti, iş parçacıklarından önce başlatılan bir **izleyici iş parçacı
 
 1. **Anlık görüntü:** Grafik tek mutex altında tutarlı biçimde okunur.
 2. **Graf indirgeme:** Bloke olmayan iş parçacıkları aktif sayılır. Beklemesini aktif bir iş parçacığının giderebileceği her bloke iş parçacığı da aktif olur. Küme değişmeyene kadar tekrarlanır. Kalanlar kendiliğinden hiç uyanamaz. VEYA beklemeleri nedeniyle bu adım zorunludur.
-3. **Yinelemeli DFS:** Kalan kümede beyaz/gri/siyah renklendirmeli, özyinelemesiz arama yapılır. Gri düğüme dönen geri kenar döngüsel beklemedir. Maliyet düğüm ve kenar sayısıyla doğrusaldır. Ön testlerde tüm sürecin CPU kullanımı %1,4–1,5 kalmıştır.
+3. **Yinelemeli DFS:** Kalan kümede beyaz/gri/siyah renklendirmeli, özyinelemesiz arama yapılır. Gri düğüme dönen geri kenar döngüsel beklemedir. Maliyet düğüm ve kenar sayısıyla doğrusaldır. Deney 3 ve 5'te izleyici dahil tüm sürecin CPU kullanımı %1'in altında kalmıştır.
 4. **Rapor:** Döngü `C1 -> R_B -> C3 -> R_A -> C1` biçiminde, bloke iş parçacıkları bekleme süreleriyle ve toplam çekişmeyle [KILITLENME] etiketiyle loglanır. Kilitlenme sayacı artırılır. Süren bir kilitlenme bir kez sayılır, döngü kalkınca bayrak sıfırlanır.
 
 ![Şekil 2.3 — İzleyicinin tarama döngüsü](img/bolum2_izleyici_akis.png)
@@ -54,7 +48,7 @@ Kurtarma açıkken (`--recover`) kurban, döngüdeki kilit bekleyenleri arasınd
 
 ### d.6 Sınırlılıklar
 
-Tampon düzeyi kilitlenmeler raporlanır ama **kurtarılmaz**, çünkü sözleşme izleyiciye tampon erişimi vermez. Aynı anda tek etkin kilitlenme izlenir. İki kilitli deneylerimizde ikinci bir bağımsız döngü oluşamaz. Tespit gecikmesi tarama periyoduyla sınırlıdır (en çok yaklaşık 50 ms, tampon döngülerinde +100 ms). Bekleme süresi bekleme bitince ölçüldüğü için kalıcı bir kilitlenmedeki bekleme CSV'ye yansımaz. Bu süre [KILITLENME] raporundan okunur.
+Tampon düzeyi kilitlenmeler raporlanır ama **kurtarılmaz**, çünkü sözleşme izleyiciye tampon erişimi vermez. Aynı anda tek etkin kilitlenme izlenir. İki kilitli deneylerimizde ikinci bir bağımsız döngü oluşamaz. Tespit gecikmesini tarama periyodu belirler (yaklaşık 50 ms, tampon döngülerinde +100 ms); işletim sisteminin zamanlama gecikmesi buna birkaç milisaniye ekleyebilir. Bekleme süresi bekleme bitince ölçüldüğü için kalıcı bir kilitlenmedeki bekleme CSV'ye yansımaz. Bu süre logdaki [KILITLENME] raporundan ve kapanış satırlarından okunur.
 
 ## Deney 3 — Kilitlenme senaryosu
 
@@ -72,18 +66,24 @@ Tampon düzeyi kilitlenmeler raporlanır ama **kurtarılmaz**, çünkü sözleş
 
 *Tablo 2.2 — Deney 3 sonuçları (60 sn)*
 
-| Ölçüm | Kurtarmalı: ön test | Kurtarmalı: resmî | Kurtarmasız: ön test | Kurtarmasız: resmî |
-|---|---|---|---|---|
-| Kilitlenme sayısı | 1184 | … <!-- ADIM 8 SONRASI: outputs/deney3.csv deadlock_count --> | 1 | … <!-- ADIM 8 SONRASI: outputs/deney3_kurtarmasiz.csv deadlock_count --> |
-| Sıklık (kilitlenme/dk) | 1182,3 | … <!-- ADIM 8 SONRASI: deney3.csv deadlocks_per_min --> | 1,0 | … <!-- ADIM 8 SONRASI: deney3_kurtarmasiz.csv deadlocks_per_min --> |
-| Ort. tespit süresi | 45,1 ms (39–48) | … <!-- ADIM 8 SONRASI: outputs/deney3_ek_olcumler.txt "Tespit suresi" --> | 46 ms | … <!-- ADIM 8 SONRASI: deney3_kurtarmasiz_ek_olcumler.txt "Tespit suresi" --> |
-| Kurtarma sayısı | 1184 | … <!-- ADIM 8 SONRASI: deney3_ek_olcumler.txt "Kurtarma" = deney3_cikti.txt Kurtarma sütunu toplamı --> | 0 | … <!-- ADIM 8 SONRASI: deney3_kurtarmasiz_ek_olcumler.txt "Kurtarma" --> |
-| Toplam verim (işlem/sn) | 30,8 | … <!-- ADIM 8 SONRASI: deney3.csv total_throughput --> | 0,07 | … <!-- ADIM 8 SONRASI: deney3_kurtarmasiz.csv total_throughput --> |
-| Üretici başına ort. bloke süresi | 57,8 sn | … <!-- ADIM 8 SONRASI: deney3.csv avg_producer_wait_ms --> | ölçülemedi* | … <!-- ADIM 8 SONRASI: bloke listesinden (deney3_kurtarmasiz_cikti.txt) --> |
+| Ölçüm | Kurtarmalı (`--recover`) | Kurtarmasız |
+|---|---|---|
+| Kilitlenme sayısı | 1185 | 1 |
+| Sıklık (kilitlenme/dk) | 1183,2 | 1,0 |
+| Tespit süresi: ortalama (en az–en çok) | 45,1 ms (40–60) | 45 ms |
+| Kurtarma sayısı | 1185 | 0 |
+| Üretilen / tüketilen öğe | 882 / 872 | 2 / 0 |
+| Toplam verim (işlem/sn) | 29,2 | 0,03 |
+| Üretici başına ort. bloke süresi | 57,9 sn | 60,1 sn* |
+| Kaynak çekişmesi | 5048 | 9* |
 
-\* Bekleme hiç bitmediği için CSV'de 0 görünür (bkz. d.6).
+\* Bekleme deney boyunca hiç bitmediği için CSV'de 0 görünür; değerler logdan alınmıştır (bkz. d.6).
 
-**Ön test yorumu.** Sıklık (1182,3/dk) kuramsal üst sınıra çok yakındır: sistem her kurtarmadan birkaç milisaniye sonra yeniden kilitlenir. Tespit süresi (~45 ms), tarama periyodundan ilk kilidin tutulma süresinin (5 ms) çıkarılmasıyla uyumludur. Kilitlenmeler arası ortalama süre 50,7 ms olduğundan sistem zamanın yaklaşık %89'unu kilitlenmiş geçirmiştir. Kurtarma sistemi canlı tutar ama nedeni gidermez. Kalıcı çözüm tek bir kilit sırasıdır (önce R_A, sonra R_B), bu da döngüsel bekleme koşulunu kaldırır. Döngüdeki her iş parçacığı tek kilit tuttuğundan seçim eşitlik kuralıyla yapılmış, kurbanların %77'si A→B yönündeki C1 ve C2 olmuştur. Tüketilen 921 öğenin 902'sini C5 almış, zincirli tüketiciler yalnızca 19 öğe taşıyabilmiştir. P3 ve P4 sürenin yaklaşık 58,5 saniyesini dolu B'de beklemiştir. Kurtarmasız çalıştırmada kilitlenme 51. milisaniyede oluşmuş, bir kez raporlanmış ve 9 iş parçacığı süre sonuna kadar bloke kalmıştır (toplam 4 öğe). Kapanış sinyali hepsini 1 ms içinde serbest bırakmıştır.
+**Kurtarmalı çalıştırma.** Sıklık (1183,2/dk) kuramsal üst sınıra çok yakındır: sistem her kurtarmadan birkaç milisaniye sonra yeniden kilitlenir. Ortalama tespit süresi (45,1 ms), tarama periyodundan ilk kilidin tutulma süresinin (5 ms) çıkarılmasıyla uyumludur. Kilitlenmeler arası ortalama süre 50,7 ms olduğundan sistem zamanın yaklaşık %89'unu kilitlenmiş geçirmiştir. Kilitlenmelerin tamamı kilit düzeyindedir ve hepsi kurtarılmıştır. Döngü, C1 veya C2 ile C3 veya C4 arasındaki dört olası çiftte birbirine yakın sayılarda (281–314) görülmüştür. Döngüdeki her iş parçacığı tek kilit tuttuğundan kurban eşitlik kuralıyla seçilmiş, kurbanların %69'u A→B yönündeki C1 ve C2 olmuştur. Tüketilen 872 öğenin 842'sini C5 almış, dört zincirli tüketici toplam 30 öğe taşıyabilmiştir. Bu yüzden B neredeyse hiç boşalmamış, P3 ve P4 sürenin yaklaşık 57,8 saniyesini dolu B'yi bekleyerek geçirmiştir.
+
+**Kurtarmasız çalıştırma.** Kilitlenme 51. milisaniyede `C1 -> R_B -> C4 -> R_A -> C1` olarak bir kez raporlanmıştır. Döngüde iki iş parçacığı vardır, ancak R_A ve R_B'yi bekleyen diğer yedisi de ilerleyemez; 9 iş parçacığının tümü süre sonuna kadar bloke kalmıştır. Kapanış sinyali hepsini birkaç milisaniye içinde serbest bırakmış, program düzgün sonlanmıştır.
+
+**Sonuç.** Kurtarma sistemi canlı tutar ama nedeni gidermez. Kalıcı çözüm tek bir kilit sırasıdır (önce R_A, sonra R_B), bu da döngüsel bekleme koşulunu kaldırır. Birleştirme öncesinde aynı ayarla yapılan ön koşuda 1184 kilitlenme ölçülmesi, sonucun tekrarlanabilir olduğunu gösterir.
 
 ## Deney 5 — Döngüsel tampon bağımlılığı
 
@@ -104,16 +104,19 @@ Tampon düzeyi kilitlenmeler raporlanır ama **kurtarılmaz**, çünkü sözleş
 
 *Tablo 2.4 — Deney 5 sonuçları (60 sn)*
 
-| Ölçüm | Ön test | Resmî |
-|---|---|---|
-| Kilitlenme sayısı / sıklık | 0 / 0 | … <!-- ADIM 8 SONRASI: outputs/deney5.csv deadlock_count, deadlocks_per_min --> |
-| Tampon bloke analizi satırı | 59 (tamamı "kilitlenme yok") | … <!-- ADIM 8 SONRASI: outputs/deney5_ek_olcumler.txt --> |
-| Giren / çıkan öğe | 1196 / 1195 | … <!-- ADIM 8 SONRASI: deney5_cikti.txt P1+P2 Uretim / C9+C10 Tuketim --> |
-| Üretim verimi (üretici + zincirli) | 59,7 öğe/sn | … <!-- ADIM 8 SONRASI: deney5.csv produce_throughput --> |
-| Tüketici başına ort. bloke süresi | 56,4 sn (boş tampon) | … <!-- ADIM 8 SONRASI: deney5.csv avg_consumer_wait_ms --> |
-| En uzun tek bloke | 294,5 ms | … <!-- ADIM 8 SONRASI: deney5.csv max_thread_block_ms --> |
-| Çekişme / ort. kilit bekleme | 372 / 0,13 ms | … <!-- ADIM 8 SONRASI: deney5.csv total_contention_events, avg_lock_wait_ms --> |
+| Ölçüm | Değer |
+|---|---|
+| Kilitlenme sayısı / sıklık | 0 / 0 |
+| Tampon bloke analizi satırı | 59 (tamamı "kilitlenme yok") |
+| Giren / çıkan öğe (P1+P2 / C9+C10) | 1197 / 1197 |
+| Üretim verimi (üretici + zincirli) | 59,8 öğe/sn |
+| Üretici başına ort. bloke süresi | 0,6 ms |
+| Tüketici başına ort. bloke süresi | 56,4 sn (boş tampon) |
+| En uzun tek bloke | 300,9 ms |
+| Kaynak çekişmesi / ort. kilit bekleme | 102 / 0,04 ms |
 
-**Ön test yorumu.** 60 saniye boyunca kilitlenme oluşmamış, 59 analiz satırının hepsi "kilitlenme yok" demiştir. C1 ve C2'nin aktarımı (1196) giren öğe sayısına eşittir, bu da ortalama bir tur öngörüsünü doğrular. Yüksek bloke süresi kilitlenme değil **boşta bekleme**dir: sistem girişle sınırlıdır ve kilit çekişmesi düşüktür. Tespitin gerçek bir tampon döngüsünü kaçırmadığı ayrı bir entegrasyon ön testinde denetlenmiştir. Bu testte saf tüketiciler yoktu: A'yı 10 ms ile besleyen iki üretici, bir A>C>B ve bir B>C>A tüketicisi 1,5 sn çalıştı. İki tampon da doldu ve kilitlenme 100 ms doğrulamadan sonra `C1 -> B(dolu) -> C2 -> A(dolu) -> C1` olarak tam bir kez raporlandı.
+**Yorum.** 60 saniye boyunca kilitlenme oluşmamış, 59 analiz satırının hepsi "kilitlenme yok" demiştir. C1 ve C2'nin B'ye aktardığı öğe sayısı (1197) giren öğe sayısına eşittir, bu da ortalama bir tur öngörüsünü doğrular. Giren her öğe sonunda C9 veya C10 tarafından tüketilmiştir. Yüksek tüketici bloke süresi kilitlenme değil **boşta bekleme**dir: sistem girişle sınırlıdır, üreticiler neredeyse hiç beklemez ve kilit çekişmesi düşüktür.
 
-**Değerlendirme.** Deney 3'te kilit döngüleri kesin olarak ve bir tarama periyodu içinde bulunur. Kurtarma sistemi canlı tutar, ancak zıt kilit sırası sürdükçe sıklığı tarama hızı belirler. Deney 5'te grafikte görünen döngüler, graf indirgeme ve 100 ms doğrulama sayesinde yanlış alarma dönüşmez.
+Tespitin gerçek bir tampon döngüsünü kaçırmadığı ayrı bir entegrasyon testinde denetlenmiştir. Bu testte saf tüketiciler yoktu: A'yı 10 ms ile besleyen iki üretici, bir A>C>B ve bir B>C>A tüketicisi 1,5 sn çalıştı. İki tampon da doldu ve kilitlenme 100 ms doğrulamadan sonra `C1 -> B(dolu) -> C2 -> A(dolu) -> C1` olarak tam bir kez raporlandı.
+
+**Değerlendirme.** Deney 3'te kilit döngüleri yaklaşık bir tarama periyodu içinde bulunur. Kurtarma sistemi canlı tutar, ancak zıt kilit sırası sürdükçe sıklığı tarama hızı belirler. Deney 5'te grafikte görünen döngüler, graf indirgeme ve 100 ms doğrulama sayesinde yanlış alarma dönüşmez.

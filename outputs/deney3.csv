@@ -1,0 +1,2 @@
+experiment,elapsed_sec,cpu_time_ms,cpu_usage_percent,total_produced,total_consumed,produce_throughput,consume_throughput,total_throughput,avg_producer_wait_ms,avg_consumer_wait_ms,avg_lock_wait_ms,total_thread_block_ms,avg_thread_block_ms,max_thread_block_ms,total_contention_events,deadlock_count,deadlocks_per_min
+"deney3",60.093,452.571,0.753,882,872,14.677,14.511,29.188,57921.219,39174.853,53.2264,427559.141,47506.571,14701.957,5048,1185,1183.173

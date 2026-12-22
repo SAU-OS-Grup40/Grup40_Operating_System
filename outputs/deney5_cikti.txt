@@ -1,0 +1,144 @@
+Yapilandirma dosyasi : configs/deney5_dongusel.cfg
+Calisma suresi       : 60 sn
+Tamponlar            : A[5] B[5]
+Kilitlenme deneyi    : kapali, kurtarma: kapali
+Is parcaciklari (12):
+  Ad       Tur        Girdi  Cikti  Aralik
+  P1       Uretici    -      A      100 ms
+  P2       Uretici    -      A      100 ms
+  C1       Zincirli   A      B      10 ms
+  C2       Zincirli   A      B      10 ms
+  C3       Zincirli   B      A      10 ms
+  C4       Zincirli   B      A      10 ms
+  C5       Zincirli   B      A      10 ms
+  C6       Zincirli   B      A      10 ms
+  C7       Zincirli   B      A      10 ms
+  C8       Zincirli   B      A      10 ms
+  C9       Tuketici   A      -      10 ms
+  C10      Tuketici   A      -      10 ms
+
+[   0.000s] [BILGI]      Kilitlenme izleyicisi baslatildi (tarama araligi: 50 ms, kurtarma: kapali)
+[   0.000s] [BILGI]      Simulasyon basladi: 2 tampon, 12 is parcacigi, 60 sn
+[   0.000s] [BILGI]      Uretici P1 baslatildi (hedef tampon: A, aralik: 100 ms).
+[   0.000s] [BILGI]      Zincirli tuketici C4 baslatildi (B -> A, sure: 10 ms).
+[   0.000s] [BILGI]      Zincirli tuketici C7 baslatildi (B -> A, sure: 10 ms).
+[   0.000s] [BILGI]      Uretici P2 baslatildi (hedef tampon: A, aralik: 100 ms).
+[   0.000s] [BILGI]      Zincirli tuketici C8 baslatildi (B -> A, sure: 10 ms).
+[   0.000s] [BILGI]      Tuketici C10 baslatildi (kaynak: A, sure: 10 ms).
+[   0.002s] [BILGI]      Zincirli tuketici C1 baslatildi (A -> B, sure: 10 ms).
+[   0.002s] [BILGI]      Zincirli tuketici C2 baslatildi (A -> B, sure: 10 ms).
+[   0.002s] [BILGI]      Zincirli tuketici C3 baslatildi (B -> A, sure: 10 ms).
+[   0.002s] [BILGI]      Zincirli tuketici C5 baslatildi (B -> A, sure: 10 ms).
+[   0.002s] [BILGI]      Zincirli tuketici C6 baslatildi (B -> A, sure: 10 ms).
+[   0.002s] [BILGI]      Tuketici C9 baslatildi (kaynak: A, sure: 10 ms).
+[   1.016s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 81 ms), B bos bekleyen=6 (en uzun 293 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   2.025s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 85 ms), B bos bekleyen=5 (en uzun 276 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   3.037s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 75 ms), B bos bekleyen=6 (en uzun 285 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   4.046s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 80 ms), B bos bekleyen=6 (en uzun 291 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   5.055s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 85 ms), B bos bekleyen=5 (en uzun 215 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   6.062s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 88 ms), B bos bekleyen=5 (en uzun 218 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   7.069s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 33 ms), B bos bekleyen=6 (en uzun 222 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   8.076s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 38 ms), B bos bekleyen=6 (en uzun 227 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[   9.085s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 42 ms), B bos bekleyen=6 (en uzun 232 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  10.092s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 46 ms), B bos bekleyen=6 (en uzun 236 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  11.100s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 50 ms), B bos bekleyen=6 (en uzun 241 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  12.108s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 57 ms), B bos bekleyen=6 (en uzun 247 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  13.116s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 61 ms), B bos bekleyen=6 (en uzun 252 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  14.124s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 65 ms), B bos bekleyen=6 (en uzun 253 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  15.132s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 70 ms), B bos bekleyen=6 (en uzun 257 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  16.138s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 74 ms), B bos bekleyen=6 (en uzun 261 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  17.145s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 78 ms), B bos bekleyen=6 (en uzun 265 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  18.153s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 83 ms), B bos bekleyen=6 (en uzun 271 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  19.162s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 89 ms), B bos bekleyen=6 (en uzun 276 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  20.170s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 71 ms), B bos bekleyen=6 (en uzun 282 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  21.177s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 74 ms), B bos bekleyen=6 (en uzun 285 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  22.184s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 78 ms), B bos bekleyen=6 (en uzun 289 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  23.191s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 82 ms), B bos bekleyen=5 (en uzun 273 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  24.199s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 86 ms), B bos bekleyen=5 (en uzun 277 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  25.208s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 71 ms), B bos bekleyen=6 (en uzun 283 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  26.218s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 79 ms), B bos bekleyen=6 (en uzun 289 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  27.224s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 82 ms), B bos bekleyen=5 (en uzun 213 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  28.232s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 87 ms), B bos bekleyen=5 (en uzun 218 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  29.242s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 35 ms), B bos bekleyen=6 (en uzun 225 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  30.250s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 40 ms), B bos bekleyen=6 (en uzun 230 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  31.259s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 46 ms), B bos bekleyen=6 (en uzun 237 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  32.267s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 51 ms), B bos bekleyen=6 (en uzun 241 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  33.275s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 56 ms), B bos bekleyen=6 (en uzun 246 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  34.283s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 60 ms), B bos bekleyen=6 (en uzun 250 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  35.290s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 63 ms), B bos bekleyen=6 (en uzun 254 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  36.309s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 74 ms), B bos bekleyen=6 (en uzun 264 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  37.326s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 79 ms), B bos bekleyen=6 (en uzun 269 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  38.342s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 80 ms), B bos bekleyen=6 (en uzun 271 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  39.366s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 77 ms), B bos bekleyen=6 (en uzun 289 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  40.379s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 86 ms), B bos bekleyen=5 (en uzun 276 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  41.393s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 70 ms), B bos bekleyen=6 (en uzun 284 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  42.402s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 72 ms), B bos bekleyen=6 (en uzun 285 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  43.403s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 89 ms), B bos bekleyen=5 (en uzun 281 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  44.420s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=2 (en uzun 81 ms), B bos bekleyen=6 (en uzun 292 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  45.435s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 86 ms), B bos bekleyen=5 (en uzun 218 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  46.454s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 43 ms), B bos bekleyen=6 (en uzun 233 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  47.468s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 53 ms), B bos bekleyen=6 (en uzun 244 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  48.480s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 62 ms), B bos bekleyen=6 (en uzun 252 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  49.500s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 73 ms), B bos bekleyen=6 (en uzun 264 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  50.510s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 79 ms), B bos bekleyen=6 (en uzun 271 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  51.525s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 88 ms), B bos bekleyen=6 (en uzun 279 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  52.533s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 73 ms), B bos bekleyen=6 (en uzun 283 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  53.545s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 79 ms), B bos bekleyen=6 (en uzun 290 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  54.553s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 84 ms), B bos bekleyen=5 (en uzun 259 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  55.561s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 89 ms), B bos bekleyen=5 (en uzun 264 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  56.568s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 77 ms), B bos bekleyen=6 (en uzun 267 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  57.575s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 81 ms), B bos bekleyen=6 (en uzun 272 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  58.582s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=4 (en uzun 85 ms), B bos bekleyen=6 (en uzun 276 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  59.590s] [BILGI]      Tampon bloke analizi (dongusel bagimlilik: A -> B -> A): A bos bekleyen=3 (en uzun 71 ms), B bos bekleyen=6 (en uzun 281 ms); kilitlenme: yok (aktif is parcaciklari zinciri kirabiliyor)
+[  60.078s] [BILGI]      Sure doldu (60 sn), is parcaciklari durduruluyor
+[  60.078s] [BILGI]      Tuketici C1 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C9 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C2 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C7 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C6 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C4 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C8 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C3 sonlandirildi.
+[  60.078s] [BILGI]      Tuketici C5 sonlandirildi.
+[  60.081s] [BILGI]      Uretici P1 sonlandirildi.
+[  60.086s] [BILGI]      Tuketici C10 sonlandirildi.
+[  60.091s] [BILGI]      Uretici P2 sonlandirildi.
+[  60.093s] [BILGI]      Kilitlenme izleyicisi durduruldu (toplam tespit edilen kilitlenme: 0)
+[  60.093s] [BILGI]      Tum is parcaciklari sonlandi
+
+==================== PERFORMANS OZETI: deney5 ====================
+Gecen sure                 : 60.09 sn
+Uretilen / tuketilen oge   : 3591 / 3591
+Verim (uretim)             : 59.76 oge/sn
+Verim (tuketim)            : 59.76 oge/sn
+Verim (toplam islem)       : 119.51 islem/sn
+Ort. bekleme (uretici)     : 0.60 ms
+Ort. bekleme (tuketici)    : 56439.29 ms
+Ort. kilit bekleme (olay)  : 0.041 ms
+Toplam bloke suresi        : 564394.09 ms
+Ort. bloke (is parcacigi)  : 47032.84 ms
+En uzun tek bloke          : 300.93 ms
+CPU kullanimi              : 0.53 % (CPU suresi 317 ms)
+Kaynak cekismesi           : 102
+Kilitlenme sayisi          : 0 (0.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici          599         0        599         0.85         0.00       0.63         0
+P2       Uretici          598         0        598         0.35         0.00       0.07         0
+C1       Zincirli         599       599       1797         1.04     54017.98      95.75         0
+C2       Zincirli         598       598       1795         0.10     54016.67     100.22         0
+C3       Zincirli         199       199        598         0.02     58061.20     300.93         0
+C4       Zincirli         200       200        601         0.03     58053.59     299.83         0
+C5       Zincirli         199       199        598         0.05     58056.77     295.97         0
+C6       Zincirli         199       199        598         0.02     58060.27     299.99         0
+C7       Zincirli         200       200        601         0.05     58043.05     297.48         0
+C8       Zincirli         200       200        601         0.05     58047.35     297.52         0
+C9       Tuketici           0       598       1197         0.13     54022.96     100.27         0
+C10      Tuketici           0       599       1197         1.46     54010.10      97.04         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A            7183         84           3.93              2
+R_B            3597         18           0.23              1
+
+Metrikler outputs/deney5.csv dosyasina eklendi, log: outputs/deney5_log.txt

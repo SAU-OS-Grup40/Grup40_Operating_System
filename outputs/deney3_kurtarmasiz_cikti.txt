@@ -1,0 +1,78 @@
+Yapilandirma dosyasi : configs/deney3_kilitlenme.cfg
+Calisma suresi       : 60 sn
+Tamponlar            : A[5] B[5]
+Kilitlenme deneyi    : acik, kurtarma: kapali
+Is parcaciklari (9):
+  Ad       Tur        Girdi  Cikti  Aralik
+  P1       Uretici    -      A      10 ms
+  P2       Uretici    -      A      10 ms
+  P3       Uretici    -      B      10 ms
+  P4       Uretici    -      B      10 ms
+  C1       Zincirli   A      B      10 ms
+  C2       Zincirli   A      B      10 ms
+  C3       Zincirli   B      A      10 ms
+  C4       Zincirli   B      A      10 ms
+  C5       Tuketici   A      -      10 ms
+
+[   0.000s] [BILGI]      Kilitlenme izleyicisi baslatildi (tarama araligi: 50 ms, kurtarma: kapali)
+[   0.000s] [BILGI]      Simulasyon basladi: 2 tampon, 9 is parcacigi, 60 sn
+[   0.000s] [BILGI]      Uretici P1 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.000s] [BILGI]      Uretici P2 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.001s] [BILGI]      Zincirli tuketici C1 baslatildi [KILITLENME MODU] (A -> B, sure: 10 ms).
+[   0.001s] [BILGI]      Zincirli tuketici C4 baslatildi [KILITLENME MODU] (B -> A, sure: 10 ms).
+[   0.001s] [BILGI]      Zincirli tuketici C2 baslatildi [KILITLENME MODU] (A -> B, sure: 10 ms).
+[   0.001s] [BILGI]      Uretici P4 baslatildi (hedef tampon: B, aralik: 10 ms).
+[   0.001s] [BILGI]      Uretici P3 baslatildi (hedef tampon: B, aralik: 10 ms).
+[   0.001s] [BILGI]      Zincirli tuketici C3 baslatildi [KILITLENME MODU] (B -> A, sure: 10 ms).
+[   0.001s] [BILGI]      Tuketici C5 baslatildi (kaynak: A, sure: 10 ms).
+[   0.051s] [KILITLENME] KILITLENME TESPIT EDILDI!
+[   0.051s] [KILITLENME]   Dongusel bekleme      : C1 -> R_B -> C4 -> R_A -> C1
+[   0.051s] [KILITLENME]   Bloke is parcaciklari : P1(R_A, 41 ms), P2(R_A, 41 ms), P3(R_B, 50 ms), P4(R_B, 50 ms), C1(R_B, 45 ms), C2(R_A, 50 ms), C3(R_B, 50 ms), C4(R_A, 45 ms), C5(R_A, 50 ms)
+[   0.051s] [KILITLENME]   Kaynak cekismesi      : 9
+[   0.051s] [KILITLENME] Kilitlenme #1 (kilit duzeyi): kurtarma kapali, dongudeki 2 ve toplam 9 is parcacigi kalici olarak bloke
+[  60.072s] [BILGI]      Sure doldu (60 sn), is parcaciklari durduruluyor
+[  60.072s] [BILGI]      Tuketici C2 sonlandirildi.
+[  60.072s] [BILGI]      Uretici P2 sonlandirildi.
+[  60.072s] [BILGI]      Tuketici C5 sonlandirildi.
+[  60.072s] [BILGI]      Tuketici C4 sonlandirildi.
+[  60.072s] [BILGI]      Tuketici C3 sonlandirildi.
+[  60.072s] [BILGI]      Uretici P1 sonlandirildi.
+[  60.072s] [BILGI]      Uretici P3 sonlandirildi.
+[  60.072s] [BILGI]      Uretici P4 sonlandirildi.
+[  60.072s] [BILGI]      Tuketici C1 sonlandirildi.
+[  60.076s] [BILGI]      Kilitlenme izleyicisi durduruldu (toplam tespit edilen kilitlenme: 1)
+[  60.076s] [BILGI]      Tum is parcaciklari sonlandi
+
+==================== PERFORMANS OZETI: deney3_kurtarmasiz ====================
+Gecen sure                 : 60.08 sn
+Uretilen / tuketilen oge   : 2 / 0
+Verim (uretim)             : 0.03 oge/sn
+Verim (tuketim)            : 0.00 oge/sn
+Verim (toplam islem)       : 0.03 islem/sn
+Ort. bekleme (uretici)     : 0.00 ms
+Ort. bekleme (tuketici)    : 0.00 ms
+Ort. kilit bekleme (olay)  : 0.000 ms
+Toplam bloke suresi        : 0.00 ms
+Ort. bloke (is parcacigi)  : 0.00 ms
+En uzun tek bloke          : 0.00 ms
+CPU kullanimi              : 0.16 % (CPU suresi 94 ms)
+Kaynak cekismesi           : 0
+Kilitlenme sayisi          : 1 (1.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici            1         0          1         0.00         0.00       0.00         0
+P2       Uretici            1         0          1         0.00         0.00       0.00         0
+P3       Uretici            0         0          0         0.00         0.00       0.00         0
+P4       Uretici            0         0          0         0.00         0.00       0.00         0
+C1       Zincirli           0         0          1         0.00         0.00       0.00         0
+C2       Zincirli           0         0          0         0.00         0.00       0.00         0
+C3       Zincirli           0         0          0         0.00         0.00       0.00         0
+C4       Zincirli           0         0          1         0.00         0.00       0.00         0
+C5       Tuketici           0         0          0         0.00         0.00       0.00         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A               3          0           0.00              0
+R_B               1          0           0.00              0
+
+Metrikler outputs/deney3_kurtarmasiz.csv dosyasina eklendi, log: outputs/deney3_kurtarmasiz_log.txt

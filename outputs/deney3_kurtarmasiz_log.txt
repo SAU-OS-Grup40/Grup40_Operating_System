@@ -1,0 +1,60 @@
+Log baslangici: 2026-12-22 23:48:33
+[   0.000s] [BILGI]      Kilitlenme izleyicisi baslatildi (tarama araligi: 50 ms, kurtarma: kapali)
+[   0.000s] [BILGI]      Simulasyon basladi: 2 tampon, 9 is parcacigi, 60 sn
+[   0.000s] [BILGI]      Uretici P1 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.000s] [SENKRON]    Is parcacigi P1, R_A kilidini aldi
+[   0.000s] [SENKRON]    Is parcacigi P1, R_A kilidini birakti
+[   0.000s] [URETIM]     P1 -> A : 5599 uretildi (tampon 1/5)
+[   0.000s] [BILGI]      Uretici P2 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.000s] [SENKRON]    Is parcacigi P2, R_A kilidini aldi
+[   0.000s] [SENKRON]    Is parcacigi P2, R_A kilidini birakti
+[   0.000s] [URETIM]     P2 -> A : 2007 uretildi (tampon 2/5)
+[   0.001s] [BILGI]      Zincirli tuketici C1 baslatildi [KILITLENME MODU] (A -> B, sure: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi C1, R_A kilidini aldi
+[   0.001s] [BILGI]      Zincirli tuketici C4 baslatildi [KILITLENME MODU] (B -> A, sure: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi C4, R_B kilidini aldi
+[   0.001s] [BILGI]      Zincirli tuketici C2 baslatildi [KILITLENME MODU] (A -> B, sure: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi C2, R_A kilidini bekliyor (kilit mesgul, bekleyen: 1)
+[   0.001s] [BILGI]      Uretici P4 baslatildi (hedef tampon: B, aralik: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi P4, R_B kilidini bekliyor (kilit mesgul, bekleyen: 1)
+[   0.001s] [BILGI]      Uretici P3 baslatildi (hedef tampon: B, aralik: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi P3, R_B kilidini bekliyor (kilit mesgul, bekleyen: 2)
+[   0.001s] [BILGI]      Zincirli tuketici C3 baslatildi [KILITLENME MODU] (B -> A, sure: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi C3, R_B kilidini bekliyor (kilit mesgul, bekleyen: 3)
+[   0.001s] [BILGI]      Tuketici C5 baslatildi (kaynak: A, sure: 10 ms).
+[   0.001s] [SENKRON]    Is parcacigi C5, R_A kilidini bekliyor (kilit mesgul, bekleyen: 2)
+[   0.006s] [SENKRON]    Is parcacigi C1, R_B kilidini bekliyor (kilit mesgul, bekleyen: 4)
+[   0.006s] [SENKRON]    Is parcacigi C4, R_A kilidini bekliyor (kilit mesgul, bekleyen: 3)
+[   0.010s] [SENKRON]    Is parcacigi P1, R_A kilidini bekliyor (kilit mesgul, bekleyen: 4)
+[   0.010s] [SENKRON]    Is parcacigi P2, R_A kilidini bekliyor (kilit mesgul, bekleyen: 5)
+[   0.051s] [KILITLENME] KILITLENME TESPIT EDILDI!
+[   0.051s] [KILITLENME]   Dongusel bekleme      : C1 -> R_B -> C4 -> R_A -> C1
+[   0.051s] [KILITLENME]   Bloke is parcaciklari : P1(R_A, 41 ms), P2(R_A, 41 ms), P3(R_B, 50 ms), P4(R_B, 50 ms), C1(R_B, 45 ms), C2(R_A, 50 ms), C3(R_B, 50 ms), C4(R_A, 45 ms), C5(R_A, 50 ms)
+[   0.051s] [KILITLENME]   Kaynak cekismesi      : 9
+[   0.051s] [KILITLENME] Kilitlenme #1 (kilit duzeyi): kurtarma kapali, dongudeki 2 ve toplam 9 is parcacigi kalici olarak bloke
+[  60.072s] [BILGI]      Sure doldu (60 sn), is parcaciklari durduruluyor
+[  60.072s] [SENKRON]    R_A kilidi kapanis moduna alindi (5 bekleyen is parcacigi uyandirildi)
+[  60.072s] [SENKRON]    Is parcacigi C2, R_A kilidi beklemesini kapanis nedeniyle sonlandirdi (60071.5 ms beklendi)
+[  60.072s] [SENKRON]    Is parcacigi C4, R_A kilidi beklemesini kapanis nedeniyle sonlandirdi (60066.7 ms beklendi)
+[  60.072s] [BILGI]      Tuketici C2 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi P2, R_A kilidi beklemesini kapanis nedeniyle sonlandirdi (60061.9 ms beklendi)
+[  60.072s] [SENKRON]    R_B kilidi kapanis moduna alindi (4 bekleyen is parcacigi uyandirildi)
+[  60.072s] [BILGI]      Uretici P2 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi C5, R_A kilidi beklemesini kapanis nedeniyle sonlandirdi (60070.9 ms beklendi)
+[  60.072s] [BILGI]      Tuketici C5 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi C4, R_B kilidini birakti
+[  60.072s] [BILGI]      Tuketici C4 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi C3, R_B kilidi beklemesini kapanis nedeniyle sonlandirdi (60071.4 ms beklendi)
+[  60.072s] [BILGI]      Tuketici C3 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi P1, R_A kilidi beklemesini kapanis nedeniyle sonlandirdi (60062.0 ms beklendi)
+[  60.072s] [BILGI]      Uretici P1 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi P3, R_B kilidi beklemesini kapanis nedeniyle sonlandirdi (60071.5 ms beklendi)
+[  60.072s] [BILGI]      Uretici P3 sonlandirildi.
+[  60.072s] [SENKRON]    Is parcacigi C1, R_B kilidi beklemesini kapanis nedeniyle sonlandirdi (60066.8 ms beklendi)
+[  60.072s] [SENKRON]    Is parcacigi C1, R_A kilidini birakti
+[  60.072s] [SENKRON]    Is parcacigi P4, R_B kilidi beklemesini kapanis nedeniyle sonlandirdi (60071.5 ms beklendi)
+[  60.072s] [BILGI]      Uretici P4 sonlandirildi.
+[  60.072s] [BILGI]      Tuketici C1 sonlandirildi.
+[  60.076s] [BILGI]      Kilitlenme izleyicisi durduruldu (toplam tespit edilen kilitlenme: 1)
+[  60.076s] [BILGI]      Tum is parcaciklari sonlandi
+[  60.076s] [BILGI]      Log kapatildi
