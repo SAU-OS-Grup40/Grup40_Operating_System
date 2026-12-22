@@ -14,6 +14,7 @@ static FILE *log_file = NULL;
 static LoggerOptions log_opts;
 static bool log_ready = false;
 
+// Olay türünün log satırında görünecek etiketini verir
 static const char *category_tag(LogCategory c)
 {
     switch (c) {
@@ -27,6 +28,7 @@ static const char *category_tag(LogCategory c)
     return "[?]";
 }
 
+// NULL gelen adların printf'i bozmaması için yedek metin
 static const char *or_unknown(const char *s)
 {
     return s != NULL ? s : "?";
@@ -46,6 +48,7 @@ static bool show_on_console(LogCategory c)
     return true;
 }
 
+// Log başlangıcından bu yana geçen süre (sn); satır başındaki zaman damgası budur
 static double elapsed_sec(void)
 {
     double t;
@@ -65,6 +68,8 @@ static void write_line(LogCategory c, double t, const char *msg)
         fprintf(log_file, "[%8.3fs] %-12s %s\n", t, category_tag(c), msg);
 }
 
+// Seçenekleri kaydeder ve istenmişse log dosyasını açar. Seçenek verilmezse
+// her olay türü terminale yazılır. Yeniden çağrılırsa eski dosya önce kapatılır.
 OsStatus logger_init(const LoggerOptions *opts)
 {
     OsStatus st = OS_OK;
@@ -84,6 +89,7 @@ OsStatus logger_init(const LoggerOptions *opts)
         log_opts.log_sync_to_console = true;
         log_opts.log_ops_to_console = true;
     }
+    // başlangıç zamanı verilmediyse zaman damgaları şu andan itibaren sayılır
     if (log_opts.start_time_ms <= 0.0)
         log_opts.start_time_ms = get_monotonic_ms();
 
@@ -112,6 +118,7 @@ OsStatus logger_init(const LoggerOptions *opts)
     return st;
 }
 
+// Kapanış satırını yazar, dosyayı kapatır ve bekleyen terminal çıktısını boşaltır.
 void logger_destroy(void)
 {
     pthread_mutex_lock(&log_mtx);
@@ -126,6 +133,8 @@ void logger_destroy(void)
     // mutex statik olduğu için destroy edilmiyor, logger tekrar init edilebilir
 }
 
+// Bütün log satırlarının geçtiği ortak fonksiyon. Metin kilit alınmadan önce
+// hazırlanır, böylece mutex yalnızca yazma süresince tutulur.
 void logger_log(LogCategory category, const char *fmt, ...)
 {
     char msg[MAX_LINE_LEN];
@@ -149,6 +158,7 @@ void logger_log(LogCategory category, const char *fmt, ...)
     pthread_mutex_unlock(&log_mtx);
 }
 
+// [URETIM] olayı: hangi üretici, hangi tampona, hangi öğeyi ekledi ve doluluk
 void logger_log_produce(const char *thread_name, const char *buf_name,
                         int item, int cur_count, int capacity)
 {
@@ -156,6 +166,7 @@ void logger_log_produce(const char *thread_name, const char *buf_name,
                or_unknown(thread_name), or_unknown(buf_name), item, cur_count, capacity);
 }
 
+// [TUKETIM] olayı: hangi tüketici, hangi tampondan, hangi öğeyi aldı ve doluluk
 void logger_log_consume(const char *thread_name, const char *buf_name,
                         int item, int cur_count, int capacity)
 {
@@ -163,18 +174,21 @@ void logger_log_consume(const char *thread_name, const char *buf_name,
                or_unknown(thread_name), or_unknown(buf_name), item, cur_count, capacity);
 }
 
+// [SENKRON] olayı: kilit alındı
 void logger_log_lock_acquired(const char *thread_name, const char *lock_name)
 {
     logger_log(LOG_SENKRON, "Is parcacigi %s, %s kilidini aldi",
                or_unknown(thread_name), or_unknown(lock_name));
 }
 
+// [SENKRON] olayı: kilit bırakıldı
 void logger_log_lock_released(const char *thread_name, const char *lock_name)
 {
     logger_log(LOG_SENKRON, "Is parcacigi %s, %s kilidini birakti",
                or_unknown(thread_name), or_unknown(lock_name));
 }
 
+// [KILITLENME] raporu: bekleme döngüsü, bloke iş parçacıkları ve kaynak çekişmesi
 void logger_log_deadlock(const char *cycle_desc, const char *blocked_threads,
                          unsigned long contention_count)
 {
