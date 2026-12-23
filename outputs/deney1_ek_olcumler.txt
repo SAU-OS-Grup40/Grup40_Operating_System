@@ -1,0 +1,42 @@
+Deney        : deney1
+Komut        : .\sim.exe configs\deney1_dusuk_yuk.cfg --sessiz --ad deney1 --log outputs\deney1_log.txt --csv outputs\deney1.csv
+Ortam        : Windows (MinGW-w64 GCC 15.2.0, UCRT POSIX threads; Sleep(10) sistem zamanlayici hassasiyeti ~15 ms)
+Tarih        : 2026-12-23 09:37:27
+Cikis kodu   : 0 (60 sn)
+Kaynak       : 85734b5
+
+Log kayit dagilimi (outputs/deney1_log.txt):
+  Toplam satir                      : 55676
+  [URETIM] / [TUKETIM]              : 8173 / 8172
+  [SENKRON]                         : 39316
+  [KILITLENME]                      : 0
+  [BILGI] / [HATA]                  : 14 / 0
+
+Ozet tablolari (outputs/deney1_cikti.txt sonundan):
+==================== PERFORMANS OZETI: deney1 ====================
+Gecen sure                 : 60.10 sn
+Uretilen / tuketilen oge   : 8173 / 8172
+Verim (uretim)             : 135.99 oge/sn
+Verim (tuketim)            : 135.97 oge/sn
+Verim (toplam islem)       : 271.96 islem/sn
+Ort. bekleme (uretici)     : 187.58 ms
+Ort. bekleme (tuketici)    : 201.63 ms
+Ort. kilit bekleme (olay)  : 0.127 ms
+Toplam bloke suresi        : 778.43 ms
+Ort. bloke (is parcacigi)  : 194.61 ms
+En uzun tek bloke          : 1.03 ms
+CPU kullanimi              : 1.33 % (CPU suresi 797 ms)
+Kaynak cekismesi           : 5941
+Kilitlenme sayisi          : 0 (0.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici         4087         0       4087       179.48         0.00       0.83         0
+P2       Uretici         4086         0       4087       195.69         0.00       0.90         0
+C1       Tuketici           0      4086       4255       190.43        11.00       0.96         0
+C2       Tuketici           0      4086       4257       191.56        10.27       1.03         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A           16686       5941         757.16              3
+
+Metrikler outputs\deney1.csv dosyasina eklendi, log: outputs\deney1_log.txt

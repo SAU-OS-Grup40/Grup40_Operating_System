@@ -1,0 +1,116 @@
+Yapilandirma dosyasi : configs\deney2_yuksek_yuk.cfg
+Calisma suresi       : 60 sn
+Tamponlar            : A[20]
+Kilitlenme deneyi    : kapali, kurtarma: kapali
+Is parcaciklari (20):
+  Ad       Tur        Girdi  Cikti  Aralik
+  P1       Uretici    -      A      10 ms
+  P2       Uretici    -      A      10 ms
+  P3       Uretici    -      A      10 ms
+  P4       Uretici    -      A      10 ms
+  P5       Uretici    -      A      10 ms
+  P6       Uretici    -      A      10 ms
+  P7       Uretici    -      A      10 ms
+  P8       Uretici    -      A      10 ms
+  P9       Uretici    -      A      10 ms
+  P10      Uretici    -      A      10 ms
+  C1       Tuketici   A      -      10 ms
+  C2       Tuketici   A      -      10 ms
+  C3       Tuketici   A      -      10 ms
+  C4       Tuketici   A      -      10 ms
+  C5       Tuketici   A      -      10 ms
+  C6       Tuketici   A      -      10 ms
+  C7       Tuketici   A      -      10 ms
+  C8       Tuketici   A      -      10 ms
+  C9       Tuketici   A      -      10 ms
+  C10      Tuketici   A      -      10 ms
+
+[   0.002s] [BILGI]      Kilitlenme izleyicisi baslatildi (tarama araligi: 50 ms, kurtarma: kapali)
+[   0.002s] [BILGI]      Simulasyon basladi: 1 tampon, 20 is parcacigi, 60 sn
+[   0.003s] [BILGI]      Uretici P3 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P2 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P1 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P7 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P5 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P6 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P4 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P8 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Uretici P9 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Tuketici C2 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C1 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C3 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Uretici P10 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Tuketici C4 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C5 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C8 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C6 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C7 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C10 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Tuketici C9 baslatildi (kaynak: A, sure: 10 ms).
+[  60.058s] [BILGI]      Sure doldu (60 sn), is parcaciklari durduruluyor
+[  60.058s] [BILGI]      Tuketici C9 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C4 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C5 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C6 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P7 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C3 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C2 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C7 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P8 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P9 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P10 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C8 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P1 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C10 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P6 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P2 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P4 sonlandirildi.
+[  60.058s] [BILGI]      Tuketici C1 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P3 sonlandirildi.
+[  60.058s] [BILGI]      Uretici P5 sonlandirildi.
+[  60.071s] [BILGI]      Kilitlenme izleyicisi durduruldu (toplam tespit edilen kilitlenme: 0)
+[  60.071s] [BILGI]      Tum is parcaciklari sonlandi
+
+==================== PERFORMANS OZETI: deney2 ====================
+Gecen sure                 : 60.07 sn
+Uretilen / tuketilen oge   : 40651 / 40651
+Verim (uretim)             : 676.73 oge/sn
+Verim (tuketim)            : 676.73 oge/sn
+Verim (toplam islem)       : 1353.46 islem/sn
+Ort. bekleme (uretici)     : 1670.23 ms
+Ort. bekleme (tuketici)    : 1738.98 ms
+Ort. kilit bekleme (olay)  : 0.487 ms
+Toplam bloke suresi        : 34092.05 ms
+Ort. bloke (is parcacigi)  : 1704.60 ms
+En uzun tek bloke          : 4.45 ms
+CPU kullanimi              : 5.90 % (CPU suresi 3547 ms)
+Kaynak cekismesi           : 68432
+Kilitlenme sayisi          : 0 (0.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici         4066         0       4067      1712.43         0.00       4.29         0
+P2       Uretici         4063         0       4063      1712.79         0.00       4.29         0
+P3       Uretici         4066         0       4066      1690.81         0.00       4.26         0
+P4       Uretici         4064         0       4064      1686.18         0.00       4.29         0
+P5       Uretici         4063         0       4063      1665.62         0.00       4.31         0
+P6       Uretici         4067         0       4067      1686.83         0.00       4.25         0
+P7       Uretici         4069         0       4070      1643.58         0.00       4.29         0
+P8       Uretici         4060         0       4060      1608.07         0.00       3.38         0
+P9       Uretici         4067         0       4067      1602.75         0.00       4.27         0
+P10      Uretici         4066         0       4066      1693.21         0.00       4.25         0
+C1       Tuketici           0      4064       4907      1673.31        70.87       3.21         0
+C2       Tuketici           0      4066       4943      1698.69        75.13       4.30         0
+C3       Tuketici           0      4065       4893      1674.52        71.82       4.29         0
+C4       Tuketici           0      4067       4911      1602.49        80.23       4.45         0
+C5       Tuketici           0      4064       4912      1617.41        74.97       2.59         0
+C6       Tuketici           0      4066       4941      1619.90        83.56       4.21         0
+C7       Tuketici           0      4064       4892      1691.52        80.43       4.24         0
+C8       Tuketici           0      4066       4858      1704.81        74.23       4.26         0
+C9       Tuketici           0      4066       4878      1663.42        73.34       4.26         0
+C10      Tuketici           0      4063       4915      1679.47        79.67       4.32         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A           89703      68432       33327.81             19
+
+Metrikler outputs\deney2.csv dosyasina eklendi, log: outputs\deney2_log.txt

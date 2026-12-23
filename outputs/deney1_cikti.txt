@@ -1,0 +1,52 @@
+Yapilandirma dosyasi : configs\deney1_dusuk_yuk.cfg
+Calisma suresi       : 60 sn
+Tamponlar            : A[6]
+Kilitlenme deneyi    : kapali, kurtarma: kapali
+Is parcaciklari (4):
+  Ad       Tur        Girdi  Cikti  Aralik
+  P1       Uretici    -      A      10 ms
+  P2       Uretici    -      A      10 ms
+  C1       Tuketici   A      -      10 ms
+  C2       Tuketici   A      -      10 ms
+
+[   0.002s] [BILGI]      Kilitlenme izleyicisi baslatildi (tarama araligi: 50 ms, kurtarma: kapali)
+[   0.002s] [BILGI]      Simulasyon basladi: 1 tampon, 4 is parcacigi, 60 sn
+[   0.003s] [BILGI]      Uretici P2 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Tuketici C1 baslatildi (kaynak: A, sure: 10 ms).
+[   0.003s] [BILGI]      Uretici P1 baslatildi (hedef tampon: A, aralik: 10 ms).
+[   0.003s] [BILGI]      Tuketici C2 baslatildi (kaynak: A, sure: 10 ms).
+[  60.088s] [BILGI]      Sure doldu (60 sn), is parcaciklari durduruluyor
+[  60.088s] [BILGI]      Tuketici C1 sonlandirildi.
+[  60.088s] [BILGI]      Uretici P2 sonlandirildi.
+[  60.088s] [BILGI]      Tuketici C2 sonlandirildi.
+[  60.088s] [BILGI]      Uretici P1 sonlandirildi.
+[  60.103s] [BILGI]      Kilitlenme izleyicisi durduruldu (toplam tespit edilen kilitlenme: 0)
+[  60.103s] [BILGI]      Tum is parcaciklari sonlandi
+
+==================== PERFORMANS OZETI: deney1 ====================
+Gecen sure                 : 60.10 sn
+Uretilen / tuketilen oge   : 8173 / 8172
+Verim (uretim)             : 135.99 oge/sn
+Verim (tuketim)            : 135.97 oge/sn
+Verim (toplam islem)       : 271.96 islem/sn
+Ort. bekleme (uretici)     : 187.58 ms
+Ort. bekleme (tuketici)    : 201.63 ms
+Ort. kilit bekleme (olay)  : 0.127 ms
+Toplam bloke suresi        : 778.43 ms
+Ort. bloke (is parcacigi)  : 194.61 ms
+En uzun tek bloke          : 1.03 ms
+CPU kullanimi              : 1.33 % (CPU suresi 797 ms)
+Kaynak cekismesi           : 5941
+Kilitlenme sayisi          : 0 (0.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici         4087         0       4087       179.48         0.00       0.83         0
+P2       Uretici         4086         0       4087       195.69         0.00       0.90         0
+C1       Tuketici           0      4086       4255       190.43        11.00       0.96         0
+C2       Tuketici           0      4086       4257       191.56        10.27       1.03         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A           16686       5941         757.16              3
+
+Metrikler outputs\deney1.csv dosyasina eklendi, log: outputs\deney1_log.txt
