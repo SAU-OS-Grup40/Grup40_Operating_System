@@ -39,7 +39,7 @@ Deney 1, 2 ve 4 Windows'ta, Deney 3 ve 5 Linux'ta çalıştırılmıştır. Wind
 
 ### e.5 Deney 3 ve Deney 5
 
-Bu iki deneyin kurulumu ve ayrıntılı sonuçları 2. bölümde verilmiştir. Kısaca, Deney 3'te zıt kilit sırası yüzünden 1185 kilitlenme oluşmuş ve hepsi kurtarılmıştır. Deney 5'te tamponlar arasında döngü bulunduğu halde kilitlenme görülmemiştir.
+Bu iki deneyin kurulumu ve ayrıntılı sonuçları d. bölümünün sonunda verilmiştir. Kısaca, Deney 3'te zıt kilit sırası yüzünden 1185 kilitlenme oluşmuş ve hepsi kurtarılmıştır. Deney 5'te tamponlar arasında döngü bulunduğu halde kilitlenme görülmemiştir.
 
 ## f. Performans Değerlendirmesi
 
