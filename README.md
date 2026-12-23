@@ -1,16 +1,16 @@
 # Grup 40 - Üretici/Tüketici ve Kilitlenme Simülasyonu
 
-Sakarya Üniversitesi İşletim Sistemleri dersi grup projesi. Program, yapılandırma
-dosyasında tanımlanan tamponlar ve iş parçacıklarıyla (pthread) üretici-tüketici
-problemini çalıştırır, kilitlenmeleri (deadlock) izler ve sonunda performans
-metriklerini yazdırıp CSV dosyasına ekler.
+Sakarya Üniversitesi İşletim Sistemleri dersi grup projesi. Program üretici-tüketici
+problemini pthread ile çalıştırıyor. Tamponlar ve iş parçacıkları yapılandırma
+dosyasından okunuyor. Çalışırken kilitlenme (deadlock) olup olmadığına bakılıyor,
+süre bitince ölçümler ekrana ve CSV dosyasına yazılıyor.
 
 ## Klasörler
 
-- `src/` kaynak kodlar (`common/utils.c` ortak yardımcılar)
-- `configs/` yapılandırma dosyaları (`ornek_pdf.cfg` ödevdeki örnek)
+- `src/` kaynak kodlar
+- `configs/` yapılandırma dosyaları, `ornek_pdf.cfg` ödevdeki örnek
 - `outputs/` log ve CSV çıktıları
-- `docs/` rapor ve belgeler
+- `docs/` rapor
 
 ## Derleme
 
@@ -24,9 +24,8 @@ make
 
 ### Windows
 
-pthread gerektiği için MinGW-w64 tabanlı bir GCC gerekir (MSYS2 UCRT64 ya da
-WinLibs). Eski MinGW.org (GCC 6.3) kurulumunda `pthread.h` olmadığından
-`logger.c`, `metrics.c` ve `main.c` derlenmez.
+MinGW-w64 gerekiyor (MSYS2 UCRT64 ya da WinLibs). Eski MinGW'de (GCC 6.3)
+`pthread.h` olmadığı için proje derlenmiyor.
 
 MSYS2 ile:
 
@@ -36,12 +35,11 @@ make
 ./sim.exe configs/ornek_pdf.cfg
 ```
 
-CMD veya PowerShell'de `make` yerine `mingw32-make` kullanılabilir, program
-`.\sim.exe configs\ornek_pdf.cfg` ile çalışır.
+CMD ya da PowerShell'de `make` yerine `mingw32-make` yazılır, program da
+`.\sim.exe configs\ornek_pdf.cfg` ile çalıştırılır.
 
 Diğer hedefler: `make run CONFIG=configs/dosya.cfg`, `make clean`, `make help`.
-Her kişi kendi modüllerini `make obj-kisi1`, `make obj-kisi2`, `make obj-kisi3`
-ile ayrı derleyebilir.
+Modülleri ayrı derlemek için `make obj-kisi1`, `obj-kisi2` ve `obj-kisi3` var.
 
 ## Kullanım
 
@@ -49,11 +47,11 @@ ile ayrı derleyebilir.
 sim [yapilandirma.cfg] [secenekler]
 ```
 
-Dosya verilmezse `configs/ornek_pdf.cfg` kullanılır.
+Dosya yazılmazsa `configs/ornek_pdf.cfg` açılır.
 
 | Seçenek | Açıklama |
 |---|---|
-| `--deadlock-sim` | Kilitlenme deneyi: zincirli tüketiciler kilitleri ters sırada alır |
+| `--deadlock-sim` | Kilitlenme deneyi, zincirli tüketiciler kilitleri ters sırada alır |
 | `--recover` | Kilitlenme bulununca kurban seçilip döngü kırılır |
 | `--log <dosya>` | Log dosyası (varsayılan `outputs/<deney adı>_log.txt`) |
 | `--csv <dosya>` | Metrik satırının ekleneceği CSV (varsayılan `outputs/metrikler.csv`) |
@@ -69,14 +67,13 @@ Dosya verilmezse `configs/ornek_pdf.cfg` kullanılır.
 ./sim configs/ornek_pdf.cfg --sessiz --csv outputs/deneyler.csv
 ```
 
-Süre dolunca ya da Ctrl+C'ye basılınca iş parçacıkları durdurulur. Çıkışta
-terminale performans özeti basılır, aynı değerler CSV dosyasına bir satır olarak
-eklenir. CSV yoksa önce başlık satırı yazılır, böylece birden fazla deney aynı
-dosyada toplanabilir.
+Program süre dolunca durur, Ctrl+C ile erken de durdurulabilir. Sonunda ekrana
+özet basılır ve CSV dosyasına bir satır eklenir. Aynı CSV'ye birden fazla deney
+yazılabilir.
 
 ## Yapılandırma dosyası
 
-Her satıra bir tanım yazılır. `//` sonrası yorumdur, boşluklar önemsenmez.
+Her satırda bir tanım olur. `//` sonrası yorumdur, boşluklar önemli değil.
 
 ```
 A[22]        // A adlı tampon, kapasite 22
@@ -89,27 +86,28 @@ P1:2         // P1'in üretim süresi (ms)
 C1:2         // C1'in tüketim süresi (ms)
 ```
 
-- Tampon adı köşeli parantezli kapasiteyle tanımlanır.
-- `>` işaretinin hangi tarafında tampon olduğuna göre iş parçacığının üretici mi
-  tüketici mi olduğu anlaşılır.
-- En az 3 iş parçacığı olmalıdır.
-- Süresi verilmeyen iş parçacığı için uyarı basılır ve 10 ms kullanılır (ödevdeki
-  örnekte C3'ün süresi yok).
-- İsteğe bağlı ayarlar: `deadlock_mode:on` (`--deadlock-sim` ile aynı) ve
-  `recover:on` (`--recover` ile aynı).
+Dosyada en az 3 iş parçacığı olmalı. Süresi yazılmayan iş parçacığı için uyarı
+verilir ve 10 ms kullanılır (ödevdeki örnekte C3'ün süresi yok). İstenirse
+`deadlock_mode:on` ve `recover:on` satırları da eklenebilir, bunlar
+`--deadlock-sim` ve `--recover` ile aynı işi yapar.
 
-Hatalı satırlarda dosya adı ve satır numarasıyla hata verilir, program çalışmaz.
+Hatalı bir satır varsa satır numarası yazılır ve program başlamaz.
 
 ## Çıktılar
 
-- Terminal ve log dosyası: `[URETIM]`, `[TUKETIM]`, `[SENKRON]`, `[KILITLENME]`
-  etiketli satırlar, başta geçen süre (saniye).
-- Performans özeti: verim, ortalama bekleme, kilit bekleme, bloke süreleri, CPU
-  kullanımı, çekişme ve kilitlenme sayıları; iş parçacığı ve kaynak tabloları.
-- CSV sütunları: `experiment, elapsed_sec, cpu_time_ms, cpu_usage_percent,
-  total_produced, total_consumed, produce_throughput, consume_throughput,
-  total_throughput, avg_producer_wait_ms, avg_consumer_wait_ms, avg_lock_wait_ms,
-  total_thread_block_ms, avg_thread_block_ms, max_thread_block_ms,
-  total_contention_events, deadlock_count, deadlocks_per_min`
+Log satırlarının başında geçen süre (saniye) ve olayın türü yazar: `[URETIM]`,
+`[TUKETIM]`, `[SENKRON]`, `[KILITLENME]`.
 
-CPU kullanımı tek çekirdeğe göre hesaplanır, çok çekirdekte %100'ü geçebilir.
+Sondaki özette verim, bekleme ve bloke süreleri, CPU kullanımı, kilit çekişmesi ve
+kilitlenme sayısı var. Altında her iş parçacığı ve her kilit için ayrı tablo basılır.
+CPU kullanımı tek çekirdeğe göre hesaplandığı için %100'ü geçebilir.
+
+CSV sütunları:
+
+```
+experiment, elapsed_sec, cpu_time_ms, cpu_usage_percent, total_produced,
+total_consumed, produce_throughput, consume_throughput, total_throughput,
+avg_producer_wait_ms, avg_consumer_wait_ms, avg_lock_wait_ms,
+total_thread_block_ms, avg_thread_block_ms, max_thread_block_ms,
+total_contention_events, deadlock_count, deadlocks_per_min
+```

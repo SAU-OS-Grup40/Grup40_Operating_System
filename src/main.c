@@ -1,5 +1,5 @@
-// Ana program: yapılandırmayı okur, tampon ve iş parçacıklarını başlatır,
-// t saniye çalıştırıp hepsini düzgünce kapatır ve metrik özetini yazar.
+// Ana program: ayarları okur, iş parçacıklarını başlatır, t saniye sonra
+// hepsini durdurup sonuçları yazar.
 
 #include "config.h"
 #include "logger.h"
@@ -18,7 +18,7 @@
 #define DEFAULT_CONFIG "configs/ornek_pdf.cfg"
 #define DEFAULT_CSV    "outputs/metrikler.csv"
 
-// Komut satırından okunan seçenekler (NULL bırakılan yollar için varsayılan kullanılır)
+// komut satırı seçenekleri
 typedef struct {
     const char *config_path;
     const char *log_path;
@@ -29,17 +29,15 @@ typedef struct {
     bool quiet;
 } Options;
 
-// Ctrl+C gelirse süreyi beklemeden kapanışa geçmek için
+// Ctrl+C'ye basılınca 1 olur
 static volatile sig_atomic_t interrupted = 0;
 
-// Sinyal işleyicide yalnızca bayrak kaldırılır; asıl kapanışı ana döngü yapar
 static void on_sigint(int sig)
 {
     (void)sig;
     interrupted = 1;
 }
 
-// Kullanım yardımını yazar
 static void usage(const char *prog)
 {
     printf("Kullanim: %s [yapilandirma.cfg] [secenekler]\n", prog);
@@ -53,7 +51,7 @@ static void usage(const char *prog)
     printf("  -h, --help       bu yardimi goster\n");
 }
 
-// 0: devam, 1: yardım istendi, -1: hatalı argüman
+// yardım istenirse 1, hatalı seçenekte -1 döner
 static int parse_args(int argc, char **argv, Options *o)
 {
     int i;
@@ -94,7 +92,7 @@ static int parse_args(int argc, char **argv, Options *o)
     return 0;
 }
 
-// "configs/deney1_dusuk_yuk.cfg" -> "deney1_dusuk_yuk"
+// yoldan klasörü ve uzantıyı atar, deney adı olarak dosya adı kalır
 static void name_from_path(const char *path, char *out, size_t size)
 {
     const char *base = path;
@@ -111,9 +109,6 @@ static void name_from_path(const char *path, char *out, size_t size)
         *dot = '\0';
 }
 
-// Akış: argümanlar -> yapılandırma -> log ve metrikler -> kilitlenme izleyicisi ->
-// tamponlar -> iş parçacıkları -> t saniye bekleme -> kapanış -> özet ve CSV.
-// Bir adım başarısız olursa goto ile yalnızca o ana kadar kurulanlar geri alınır.
 int main(int argc, char **argv)
 {
     Options opt;
@@ -144,14 +139,13 @@ int main(int argc, char **argv)
         fprintf(stderr, "Yapilandirma yuklenemedi, program sonlaniyor.\n");
         return 1;
     }
-    // komut satırı bayrakları dosyadaki ayarları açabilir
+    // bunlar dosyada kapalı olsa da komut satırından açılabiliyor
     if (opt.deadlock_sim)
         cfg.deadlock_sim_mode = true;
     if (opt.recover)
         cfg.recover_on_deadlock = true;
     config_print(&cfg);
 
-    // deney adı verilmediyse dosya adından türetilir; log yolu da bu ada göre belirlenir
     if (opt.name != NULL)
         str_copy_safe(exp_name, sizeof(exp_name), opt.name);
     else
@@ -162,7 +156,6 @@ int main(int argc, char **argv)
     else
         snprintf(log_path, sizeof(log_path), "outputs/%s_log.txt", exp_name);
 
-    // --sessiz yalnızca terminali sadeleştirir, log dosyasına her olay yine yazılır
     memset(&lopt, 0, sizeof(lopt));
     lopt.log_file_path = log_path;
     lopt.console_enabled = true;
@@ -181,7 +174,7 @@ int main(int argc, char **argv)
         goto end_metrics;
     }
 
-    // her tamponun kilidi kaynak olarak tamponla aynı indeksi alıyor (R_A = 0, R_B = 1 ...)
+    // kilidin kaynak numarası tamponun indeksiyle aynı (R_A = 0, R_B = 1)
     for (i = 0; i < cfg.buffer_count; i++) {
         BufferConfig *b = &cfg.buffers[i];
 
@@ -197,7 +190,6 @@ int main(int argc, char **argv)
     for (i = 0; i < cfg.thread_count; i++) {
         ThreadConfig *t = &cfg.threads[i];
 
-        // izleyici, bağlı tamponları bilirse tampon beklemelerini de grafiğe ekleyebilir
         metrics_register_thread(&mc, t->id, t->name, t->role);
         deadlock_register_thread(&dd, t->id, t->name, t->role, t->in_buffer_idx, t->out_buffer_idx);
     }
@@ -207,7 +199,7 @@ int main(int argc, char **argv)
     if (pargs == NULL || cargs == NULL)
         goto end_buffers;
 
-    // izleyici, ilk kilit olayını kaçırmamak için iş parçacıklarından önce başlar
+    // izleyici önce başlasın, baştaki kilit olaylarını kaçırmasın
     if (deadlock_start_monitor(&dd) != OS_OK) {
         logger_log(LOG_HATA, "Kilitlenme izleme is parcacigi baslatilamadi");
         goto end_buffers;
@@ -223,7 +215,6 @@ int main(int argc, char **argv)
     for (i = 0; i < cfg.thread_count; i++) {
         ThreadConfig *t = &cfg.threads[i];
 
-        // her iş parçacığına ortak nesneler ve kendine ait bir rastgele sayı tohumu verilir
         if (t->role == THREAD_ROLE_PRODUCER) {
             pargs[i].config = t;
             pargs[i].out_buffer = &buffers[t->out_buffer_idx];
@@ -251,7 +242,7 @@ int main(int argc, char **argv)
     }
 
     if (started == cfg.thread_count) {
-        // süreyi küçük adımlarla bekliyoruz ki Ctrl+C hemen fark edilsin
+        // tek seferde uyursak Ctrl+C geç fark ediliyor
         run_start = get_monotonic_ms();
         while (!interrupted && get_elapsed_ms(run_start) < cfg.duration_sec * 1000.0)
             sleep_ms(100);
@@ -262,7 +253,7 @@ int main(int argc, char **argv)
         exit_code = 0;
     }
 
-    // önce bayrak, sonra tamponda ya da kilitte bekleyenleri uyandır, en son join
+    // tamponda bekleyenler uyandırılmazsa join takılır
     atomic_store(&stop_flag, true);
     for (i = 0; i < buffers_ready; i++)
         buffer_shutdown(&buffers[i]);
@@ -275,7 +266,7 @@ int main(int argc, char **argv)
     if (metrics_export_csv(&mc, opt.csv_path, exp_name) == OS_OK)
         printf("Metrikler %s dosyasina eklendi, log: %s\n", opt.csv_path, log_path);
 
-// temizlik: kurulumun tersi sırayla bellek, tamponlar, izleyici, metrikler ve log
+// hata olursa da buraya atlanıyor
 end_buffers:
     free(pargs);
     free(cargs);

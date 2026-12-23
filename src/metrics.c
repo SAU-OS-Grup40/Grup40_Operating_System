@@ -1,30 +1,27 @@
-// Performans metrikleri: verim, bekleme/bloke süreleri, CPU kullanımı ve kilitlenme sıklığı.
-// İş parçacıkları ve kaynaklar dizide kendi id'leriyle tutulur, böylece arama gerekmez.
+// Performans ölçümleri: verim, bekleme ve bloke süreleri, CPU, kilitlenme sayısı.
+// Dizilerde indeks olarak doğrudan thread ve kaynak id'si kullanılıyor.
 
 #include "metrics.h"
 
 #include <string.h>
 
-// Toplayıcı hazır mı ve iş parçacığı numarası dizi sınırları içinde mi?
 static bool valid_thread(const MetricsCollector *mc, int id)
 {
     return mc != NULL && mc->initialized && id >= 0 && id < MAX_THREADS;
 }
 
-// Aynı denetimin kaynaklar (kilitler) için olanı
 static bool valid_resource(const MetricsCollector *mc, int id)
 {
     return mc != NULL && mc->initialized && id >= 0 && id < MAX_RESOURCES;
 }
 
-// Bir iş parçacığının toplam bloke süresi: tamponda bekleme + kilit bekleme
+// bloke süresi = tamponda bekleme + kilitte bekleme
 static double thread_block_ms(const ThreadMetrics *t)
 {
     return t->total_buffer_block_ms + t->total_lock_wait_ms;
 }
 
-// Sayaçları sıfırlar, mutex'i kurar ve ölçümün başlangıç anını kaydeder.
-// Geçen süre ve CPU süresi bu ana göre hesaplanır.
+// Sayaçları sıfırlar, süre ve CPU ölçümü buradan başlar
 OsStatus metrics_init(MetricsCollector *mc)
 {
     int i;
@@ -37,7 +34,7 @@ OsStatus metrics_init(MetricsCollector *mc)
         fprintf(stderr, "[HATA] Metrik mutex'i olusturulamadi\n");
         return OS_ERR_SYNC;
     }
-    // -1 numara "bu yuva boş" demektir; özet ve toplamlar boş yuvaları atlar
+    // id -1 ise o eleman kullanılmıyor
     for (i = 0; i < MAX_THREADS; i++)
         mc->threads[i].thread_id = -1;
     for (i = 0; i < MAX_RESOURCES; i++)
@@ -49,7 +46,6 @@ OsStatus metrics_init(MetricsCollector *mc)
     return OS_OK;
 }
 
-// Mutex'i yok eder; ikinci kez çağrılması zararsızdır.
 void metrics_destroy(MetricsCollector *mc)
 {
     if (mc == NULL || !mc->initialized)
@@ -58,7 +54,7 @@ void metrics_destroy(MetricsCollector *mc)
     pthread_mutex_destroy(&mc->mtx);
 }
 
-// İş parçacığını kendi numarasındaki yuvaya kaydeder ve sayaçlarını sıfırlar.
+// main, iş parçacıklarını başlatmadan önce hepsini buraya kaydediyor
 OsStatus metrics_register_thread(MetricsCollector *mc, int thread_id,
                                  const char *name, ThreadRole role)
 {
@@ -81,7 +77,7 @@ OsStatus metrics_register_thread(MetricsCollector *mc, int thread_id,
     return OS_OK;
 }
 
-// Kilidi (R_A, R_B ...) kendi numarasındaki yuvaya kaydeder ve sayaçlarını sıfırlar.
+// aynısı kilitler için (R_A, R_B ...)
 OsStatus metrics_register_resource(MetricsCollector *mc, int resource_id, const char *name)
 {
     ResourceMetrics *r;
@@ -102,7 +98,6 @@ OsStatus metrics_register_resource(MetricsCollector *mc, int resource_id, const 
     return OS_OK;
 }
 
-// Bir öğe tampona eklendi
 void metrics_record_produce(MetricsCollector *mc, int thread_id)
 {
     if (!valid_thread(mc, thread_id))
@@ -112,7 +107,6 @@ void metrics_record_produce(MetricsCollector *mc, int thread_id)
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// Bir öğe tampondan alındı
 void metrics_record_consume(MetricsCollector *mc, int thread_id)
 {
     if (!valid_thread(mc, thread_id))
@@ -122,18 +116,15 @@ void metrics_record_consume(MetricsCollector *mc, int thread_id)
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// Her başarılı kilit alımında çağrılır; had_contention ise kilit meşgul bulunmuştur
+// Kilit her alındığında çağrılır, kilit o an başkasındaysa had_contention true gelir
 void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_id,
                               double wait_ms, bool had_contention,
                               unsigned int current_waiters)
 {
     if (mc == NULL || !mc->initialized)
         return;
-    if (wait_ms < 0.0)
-        wait_ms = 0.0;
 
     pthread_mutex_lock(&mc->mtx);
-    // iş parçacığı tarafı: süre yalnızca gerçekten beklendiyse toplama girer
     if (thread_id >= 0 && thread_id < MAX_THREADS) {
         ThreadMetrics *t = &mc->threads[thread_id];
 
@@ -145,7 +136,7 @@ void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_
                 t->max_block_ms = wait_ms;
         }
     }
-    // kaynak tarafı: aynı olay kilidin çekişme istatistiğine de yazılır
+    // aynı bilgiyi kilit için de tutuyoruz
     if (valid_resource(mc, resource_id)) {
         ResourceMetrics *r = &mc->resources[resource_id];
 
@@ -160,16 +151,13 @@ void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// Dolu tampona ekleme ya da boş tampondan alma yüzünden geçen bekleme biter
-// bitmez çağrılır; toplam ve en uzun bloke süresini günceller.
+// dolu ya da boş tamponda beklenen süre
 void metrics_record_buffer_block(MetricsCollector *mc, int thread_id, double block_ms)
 {
     ThreadMetrics *t;
 
     if (!valid_thread(mc, thread_id))
         return;
-    if (block_ms < 0.0)
-        block_ms = 0.0;
 
     pthread_mutex_lock(&mc->mtx);
     t = &mc->threads[thread_id];
@@ -180,7 +168,6 @@ void metrics_record_buffer_block(MetricsCollector *mc, int thread_id, double blo
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// İzleyici yeni bir kilitlenme bulduğunda çağrılır; sıklık bu sayıdan hesaplanır
 void metrics_record_deadlock(MetricsCollector *mc)
 {
     if (mc == NULL || !mc->initialized)
@@ -190,7 +177,7 @@ void metrics_record_deadlock(MetricsCollector *mc)
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// Kurban seçilen iş parçacığı kilidini bırakıp geri çekildiğinde çağrılır
+// kurban seçilip kilidini bırakan iş parçacığı için
 void metrics_record_recovery(MetricsCollector *mc, int thread_id)
 {
     if (!valid_thread(mc, thread_id))
@@ -200,8 +187,7 @@ void metrics_record_recovery(MetricsCollector *mc, int thread_id)
     pthread_mutex_unlock(&mc->mtx);
 }
 
-// Tek tek tutulan sayaçlardan sistem geneli özet değerleri hesaplar. Sayaçlar
-// mutex altında toplanır, oranlar ve ortalamalar kilit bırakıldıktan sonra bulunur.
+// Sayaçları toplayıp verim ve ortalamaları hesaplar
 OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *out)
 {
     double elapsed_ms, prod_wait = 0.0, cons_wait = 0.0, lock_wait = 0.0;
@@ -219,9 +205,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
     elapsed_ms = get_elapsed_ms(mc->start_time_ms);
     out->elapsed_sec = elapsed_ms / 1000.0;
     out->cpu_time_ms = get_cpu_time_ms() - mc->start_cpu_ms;
-    if (out->cpu_time_ms < 0.0)
-        out->cpu_time_ms = 0.0;
-    // tek çekirdeğe göre yüzde, çok çekirdekte 100'ü geçebilir
+    // tek çekirdeğe göre, birden fazla çekirdek kullanılırsa 100'ü geçebilir
     if (elapsed_ms > 0.0)
         out->cpu_usage_percent = out->cpu_time_ms / elapsed_ms * 100.0;
 
@@ -260,19 +244,17 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
     out->deadlock_count = mc->deadlock_count;
     pthread_mutex_unlock(&mc->mtx);
 
-    // verimler saniye başına, kilitlenme sıklığı dakika başına; sıfıra bölme engelleniyor
     if (out->elapsed_sec > 0.0) {
         out->produce_throughput = out->total_produced / out->elapsed_sec;
         out->consume_throughput = out->total_consumed / out->elapsed_sec;
         out->total_throughput = (out->total_produced + out->total_consumed) / out->elapsed_sec;
         out->deadlocks_per_min = out->deadlock_count / (out->elapsed_sec / 60.0);
     }
-    // ortalama bekleme: üretici ya da tüketici başına düşen toplam bloke süresi
+    // bunlar iş parçacığı başına ortalama, kilit beklemesi ise olay başına
     if (producers > 0)
         out->avg_producer_wait_ms = prod_wait / producers;
     if (consumers > 0)
         out->avg_consumer_wait_ms = cons_wait / consumers;
-    // kilit beklemesi ise olay başına ortalamadır (yalnızca beklenen kilit alımları)
     if (lock_events > 0)
         out->avg_lock_wait_ms = lock_wait / lock_events;
     if (active > 0)
@@ -281,7 +263,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
     return OS_OK;
 }
 
-// Deney sonunda üç tablo yazar: genel özet, iş parçacıkları ve kaynaklar.
+// deney sonunda ekrana basılan özet
 void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
 {
     SystemMetricsSnapshot s;
@@ -341,8 +323,7 @@ void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
     fflush(stdout);
 }
 
-// Özet değerleri CSV dosyasına tek satır olarak ekler; aynı dosyada birden çok
-// deney birikebilir ve grafikler bu dosyadan çizilir.
+// Sonuçları CSV'nin sonuna bir satır olarak ekler
 OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const char *experiment_name)
 {
     SystemMetricsSnapshot s;
@@ -357,7 +338,7 @@ OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const ch
     if (st != OS_OK)
         return st;
 
-    // dosya varsa ve boş değilse başlık tekrar yazılmaz, satır sona eklenir
+    // dosyada zaten satır varsa başlığı tekrar yazma
     fp = fopen(csv_path, "r");
     if (fp != NULL) {
         if (fseek(fp, 0, SEEK_END) == 0 && ftell(fp) > 0)
@@ -371,7 +352,6 @@ OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const ch
         return OS_ERR_IO;
     }
 
-    // sütunlar SystemMetricsSnapshot alanlarıyla aynı sırada
     if (need_header) {
         fprintf(fp, "experiment,elapsed_sec,cpu_time_ms,cpu_usage_percent,"
                     "total_produced,total_consumed,produce_throughput,consume_throughput,"

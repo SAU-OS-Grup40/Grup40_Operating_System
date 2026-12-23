@@ -1,6 +1,5 @@
-// Yapılandırma dosyası ayrıştırıcısı (A[22], t:20, P1>A, A>C1, B>C3>A, P1:2 ...).
-// Dosya iki kez okunur: önce tamponlar ve ayarlar, sonra bağlantılar ve süreler.
-// Böylece satırların sırası önemli olmuyor.
+// Yapılandırma dosyasını okur (A[22], t:20, P1>A, B>C3>A, P1:2 gibi satırlar).
+// Dosya iki kez taranıyor: ilkinde tamponlar, ikincisinde bağlantılar ve süreler.
 
 #include "config.h"
 
@@ -9,12 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Süresi yazılmamış iş parçacıkları için kullanılan aralık (ms)
+// süresi yazılmamışsa kullanılan değer (ms)
 #define DEFAULT_INTERVAL_MS 10
 #define DEFAULT_MONITOR_MS  50
 
-// Ayrıştırma hatasını dosya adı ve satır numarasıyla stderr'e yazar,
-// böylece kullanıcı hatalı satırı doğrudan bulabilir.
+// hatayı dosya adı ve satır numarasıyla yazar
 static void parse_error(const AppConfig *cfg, int lineno, const char *fmt, ...)
 {
     va_list ap;
@@ -26,7 +24,7 @@ static void parse_error(const AppConfig *cfg, int lineno, const char *fmt, ...)
     fprintf(stderr, "\n");
 }
 
-// "P1 > A" gibi boşluklu yazımlar da kabul edilsin diye bütün boşlukları siler
+// "P1 > A" diye boşluklu yazılırsa da çalışsın
 static void remove_spaces(char *s)
 {
     char *w = s;
@@ -38,7 +36,7 @@ static void remove_spaces(char *s)
     *w = '\0';
 }
 
-// Ad yalnızca harf, rakam ve '_' içerebilir
+// adlarda harf, rakam ve '_' olabilir
 static bool valid_name(const char *s)
 {
     size_t len = strlen(s);
@@ -53,8 +51,7 @@ static bool valid_name(const char *s)
     return true;
 }
 
-// Metni pozitif tam sayıya çevirir. Boş metin, sayıdan sonra kalan karakter,
-// sıfır, negatif ve aşırı büyük (100 milyondan fazla) değerler reddedilir.
+// yazıyı pozitif tam sayıya çevirir, "12abc" ya da 0 gelirse false döner
 static bool parse_positive(const char *s, long *out)
 {
     char *end;
@@ -69,8 +66,8 @@ static bool parse_positive(const char *s, long *out)
     return true;
 }
 
-// İş parçacığını adıyla bulur, yoksa boş bir kayıt açar.
-// Süre satırı bağlantı satırından önce gelebileceği için gerekli.
+// Adı verilen iş parçacığını bulur, yoksa yeni kayıt açar
+// (süre satırı bağlantıdan önce yazılmış olabilir).
 static ThreadConfig *get_thread(AppConfig *cfg, const char *name, int lineno)
 {
     int idx = config_find_thread_index(cfg, name);
@@ -88,26 +85,25 @@ static ThreadConfig *get_thread(AppConfig *cfg, const char *name, int lineno)
     memset(t, 0, sizeof(*t));
     t->id = cfg->thread_count;
     str_copy_safe(t->name, sizeof(t->name), name);
-    // -1: henüz bir tampona bağlanmadı; gerçek indeksler config_validate içinde bulunur
+    // tampon indeksleri sonra config_validate'te bulunuyor
     t->in_buffer_idx = -1;
     t->out_buffer_idx = -1;
     cfg->thread_count++;
     return t;
 }
 
-// A[22] biçimindeki tampon satırı
+// A[22] satırı
 static OsStatus parse_buffer(AppConfig *cfg, char *line, int lineno)
 {
     char *open = strchr(line, '[');
     char *close = strchr(line, ']');
     long cap;
 
-    // ']' yoksa, '[' işaretinden önceyse ya da arkasında fazladan yazı varsa satır bozuktur
     if (close == NULL || close < open || close[1] != '\0') {
         parse_error(cfg, lineno, "tampon satiri A[22] biciminde olmali");
         return OS_ERR_CONFIG;
     }
-    // köşeli parantezleri sonlandırıcıya çevirince satır "ad" ve "boyut" olarak ikiye ayrılır
+    // parantezlerin yerine '\0' koyunca ad ve boyut ayrı iki yazı oluyor
     *open = '\0';
     *close = '\0';
 
@@ -134,7 +130,7 @@ static OsStatus parse_buffer(AppConfig *cfg, char *line, int lineno)
     return OS_OK;
 }
 
-// P1>A (üretici), A>C1 (tüketici) ve B>C3>A (zincirli) satırları
+// P1>A üretici, A>C1 tüketici, B>C3>A zincirli tüketici
 static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
 {
     char *parts[3];
@@ -145,7 +141,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
     ThreadRole role;
     ThreadConfig *t;
 
-    // satırı '>' işaretlerinden en çok üç parçaya böl
+    // satırı '>' işaretlerinden böl
     parts[n++] = p;
     while ((p = strchr(p, '>')) != NULL) {
         if (n == 3) {
@@ -167,7 +163,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
         bool left_is_buf = config_find_buffer_index(cfg, parts[0]) >= 0;
         bool right_is_buf = config_find_buffer_index(cfg, parts[1]) >= 0;
 
-        // hangi tarafın tampon olduğuna bakarak üretici mi tüketici mi anlıyoruz
+        // tampon sağdaysa üretici, soldaysa tüketici
         if (!left_is_buf && right_is_buf) {
             name = parts[0];
             out = parts[1];
@@ -184,7 +180,6 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
             return OS_ERR_CONFIG;
         }
     } else if (n == 3) {
-        // üç parçalı satır zincirli tüketicidir: iki uç tampon, orta parça iş parçacığı olmalı
         if (config_find_buffer_index(cfg, parts[0]) < 0 ||
             config_find_buffer_index(cfg, parts[2]) < 0) {
             parse_error(cfg, lineno, "zincirli tanimda iki uc da tanimli tampon olmali (B>C3>A)");
@@ -203,7 +198,6 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
         return OS_ERR_CONFIG;
     }
 
-    // kayıt süre satırıyla önceden açılmış olabilir; bağlantısı doluysa satır tekrar edilmiştir
     t = get_thread(cfg, name, lineno);
     if (t == NULL)
         return OS_ERR_LIMIT;
@@ -218,7 +212,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
     return OS_OK;
 }
 
-// anahtar:deger satırları: t:20, deadlock_mode:on, recover:on ve P1:2 gibi süreler
+// İçinde ':' olan satırlar: t:20, deadlock_mode:on, recover:on ve P1:2 gibi süreler
 static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
 {
     char *colon = strchr(line, ':');
@@ -229,7 +223,6 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
 
     *colon = '\0';
 
-    // t:<saniye> satırı: toplam çalışma süresi, ilk geçişte bir kez okunur
     if (strcmp(key, "t") == 0) {
         if (pass == 2)
             return OS_OK;
@@ -246,7 +239,6 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
         return OS_OK;
     }
 
-    // aç/kapa ayarları: on/1 ve off/0 kabul edilir
     if (strcmp(key, "deadlock_mode") == 0 || strcmp(key, "recover") == 0) {
         bool on;
 
@@ -267,7 +259,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
         return OS_OK;
     }
 
-    // geriye kalan tek durum iş parçacığı süresi, onu ikinci geçişte okuyoruz
+    // geriye P1:2 gibi süreler kalıyor, onları ikinci geçişte okuyoruz
     if (pass == 1)
         return OS_OK;
 
@@ -284,7 +276,6 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
         return OS_ERR_CONFIG;
     }
 
-    // P1:2 satırı: iş parçacığının çalışma aralığını (ms) kaydet, ikinci kez yazılmasına izin verme
     t = get_thread(cfg, key, lineno);
     if (t == NULL)
         return OS_ERR_LIMIT;
@@ -297,9 +288,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
     return OS_OK;
 }
 
-// Tek satırı temizler (BOM, yorum, boşluk) ve içindeki ayırıcı işarete göre
-// doğru ayrıştırıcıya yollar: '[' tampon, '>' bağlantı, ':' ayar ya da süre.
-// Tamponlar ilk geçişte, bağlantılar ikinci geçişte işlenir.
+// Satırdaki yorumu ve boşlukları atıp içindeki işarete göre ilgili fonksiyona yollar
 static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
 {
     char *comment;
@@ -308,12 +297,11 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     if (lineno == 1 && strncmp(line, "\xEF\xBB\xBF", 3) == 0)
         memmove(line, line + 3, strlen(line + 3) + 1);
 
-    // // işaretinden sonrası yorumdur, satırı orada kes
     comment = strstr(line, "//");
     if (comment != NULL)
         *comment = '\0';
 
-    // \r de boşluk sayıldığı için Windows satır sonları burada temizleniyor
+    // Windows'tan kalan \r de burada gidiyor
     remove_spaces(line);
     if (line[0] == '\0')
         return OS_OK;
@@ -332,7 +320,6 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     return OS_OK;
 }
 
-// Yapılandırmayı sıfırlar ve izleyici tarama aralığına varsayılan değeri verir.
 OsStatus config_init(AppConfig *cfg)
 {
     if (cfg == NULL)
@@ -343,8 +330,7 @@ OsStatus config_init(AppConfig *cfg)
     return OS_OK;
 }
 
-// Dosyayı açar, iki geçişte satır satır ayrıştırır ve sonucu doğrular.
-// İlk hatada durur; dosya her durumda kapatılır.
+// Dosyayı okuyup cfg'yi doldurur, ilk hatalı satırda durur
 OsStatus config_load(const char *filepath, AppConfig *cfg)
 {
     FILE *fp;
@@ -370,7 +356,7 @@ OsStatus config_load(const char *filepath, AppConfig *cfg)
         rewind(fp);
         while (st == OS_OK && fgets(line, sizeof(line), fp) != NULL) {
             lineno++;
-            // satır sonu okunmadıysa satır diziye sığmamıştır; yarım satırı işlemek yerine hata ver
+            // '\n' gelmediyse satır diziye sığmamış demektir
             if (strchr(line, '\n') == NULL && !feof(fp)) {
                 parse_error(cfg, lineno, "satir cok uzun (en fazla %d karakter)", MAX_LINE_LEN - 2);
                 st = OS_ERR_CONFIG;
@@ -390,9 +376,8 @@ OsStatus config_load(const char *filepath, AppConfig *cfg)
     return config_validate(cfg);
 }
 
-// Yapılandırmanın bütününü denetler. İlk hatada durmaz, bulduğu bütün hataları
-// yazar ki kullanıcı dosyayı tek seferde düzeltebilsin. Bu sırada tampon adlarını
-// indekse çevirir ve eksik sürelere varsayılan değeri verir.
+// Eksik ya da yanlış tanım var mı bakar, bulduğu hataların hepsini yazar.
+// Tampon adlarını indekse çevirme işi de burada yapılıyor.
 OsStatus config_validate(AppConfig *cfg)
 {
     int errors = 0;
@@ -425,7 +410,7 @@ OsStatus config_validate(AppConfig *cfg)
 
     for (i = 0; i < cfg->thread_count; i++) {
         ThreadConfig *t = &cfg->threads[i];
-        // üretici yalnızca çıkış, tüketici yalnızca giriş, zincirli tüketici ikisini de ister
+        // zincirli tüketicide ikisi de true olur
         bool need_in = t->role != THREAD_ROLE_PRODUCER;
         bool need_out = t->role != THREAD_ROLE_CONSUMER;
 
@@ -444,14 +429,14 @@ OsStatus config_validate(AppConfig *cfg)
             continue;
         }
 
-        // ödevdeki örnekte C3'ün süresi yok, o yüzden bunu hata değil uyarı sayıyoruz
+        // ödevdeki örnekte C3'ün süresi yok, o yüzden hata vermiyoruz
         if (!t->has_timing || t->interval_ms == 0) {
             printf("[UYARI] %s icin sure verilmemis, %d ms kullanilacak\n", t->name, DEFAULT_INTERVAL_MS);
             t->interval_ms = DEFAULT_INTERVAL_MS;
         }
     }
 
-    // üreticisi ya da tüketicisi olmayan tampon kilitlenmeye yol açar, kullanıcıyı uyaralım
+    // hiç üreticisi ya da tüketicisi olmayan tampon varsa uyar
     if (errors == 0) {
         for (i = 0; i < cfg->buffer_count; i++) {
             int writers = 0, readers = 0, j;
@@ -472,7 +457,7 @@ OsStatus config_validate(AppConfig *cfg)
     return errors == 0 ? OS_OK : OS_ERR_CONFIG;
 }
 
-// Tamponu adıyla arar; dizideki sırasını, bulamazsa -1 döndürür.
+// tamponun dizideki sırası, yoksa -1
 int config_find_buffer_index(const AppConfig *cfg, const char *buf_name)
 {
     int i;
@@ -486,7 +471,6 @@ int config_find_buffer_index(const AppConfig *cfg, const char *buf_name)
     return -1;
 }
 
-// İş parçacığını adıyla arar; dizideki sırasını, bulamazsa -1 döndürür.
 int config_find_thread_index(const AppConfig *cfg, const char *thread_name)
 {
     int i;
@@ -500,7 +484,7 @@ int config_find_thread_index(const AppConfig *cfg, const char *thread_name)
     return -1;
 }
 
-// Okunan yapılandırmayı deney başlamadan önce tablo olarak terminale yazar.
+// okunan ayarları ekrana yazar
 void config_print(const AppConfig *cfg)
 {
     int i;

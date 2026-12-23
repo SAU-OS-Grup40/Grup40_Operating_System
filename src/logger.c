@@ -1,5 +1,4 @@
-// Zaman damgalı log modülü. Her satır tek bir mutex altında yazılır,
-// böylece farklı iş parçacıklarının satırları birbirine karışmaz.
+// Terminale ve dosyaya zaman damgalı log yazar. Satırlar karışmasın diye tek mutex var.
 
 #include "logger.h"
 
@@ -8,13 +7,11 @@
 #include <string.h>
 #include <time.h>
 
-// Statik başlatıldığı için logger_init çağrılmadan önce de kullanılabilir
 static pthread_mutex_t log_mtx = PTHREAD_MUTEX_INITIALIZER;
 static FILE *log_file = NULL;
 static LoggerOptions log_opts;
 static bool log_ready = false;
 
-// Olay türünün log satırında görünecek etiketini verir
 static const char *category_tag(LogCategory c)
 {
     switch (c) {
@@ -28,13 +25,7 @@ static const char *category_tag(LogCategory c)
     return "[?]";
 }
 
-// NULL gelen adların printf'i bozmaması için yedek metin
-static const char *or_unknown(const char *s)
-{
-    return s != NULL ? s : "?";
-}
-
-// Dosyaya her şey yazılır, terminal ise seçeneklere göre süzülür
+// Dosyaya her şey yazılıyor, terminalde bazıları kapatılabiliyor (--sessiz)
 static bool show_on_console(LogCategory c)
 {
     if (!log_ready)
@@ -48,7 +39,7 @@ static bool show_on_console(LogCategory c)
     return true;
 }
 
-// Log başlangıcından bu yana geçen süre (sn); satır başındaki zaman damgası budur
+// başlangıçtan beri geçen saniye
 static double elapsed_sec(void)
 {
     double t;
@@ -68,8 +59,7 @@ static void write_line(LogCategory c, double t, const char *msg)
         fprintf(log_file, "[%8.3fs] %-12s %s\n", t, category_tag(c), msg);
 }
 
-// Seçenekleri kaydeder ve istenmişse log dosyasını açar. Seçenek verilmezse
-// her olay türü terminale yazılır. Yeniden çağrılırsa eski dosya önce kapatılır.
+// Seçenekleri alır, yol verildiyse log dosyasını açar
 OsStatus logger_init(const LoggerOptions *opts)
 {
     OsStatus st = OS_OK;
@@ -89,7 +79,6 @@ OsStatus logger_init(const LoggerOptions *opts)
         log_opts.log_sync_to_console = true;
         log_opts.log_ops_to_console = true;
     }
-    // başlangıç zamanı verilmediyse zaman damgaları şu andan itibaren sayılır
     if (log_opts.start_time_ms <= 0.0)
         log_opts.start_time_ms = get_monotonic_ms();
 
@@ -108,17 +97,16 @@ OsStatus logger_init(const LoggerOptions *opts)
             fprintf(log_file, "Log baslangici: %s\n", date);
         }
     }
-    // yol işaretçisini saklamıyoruz, çağıranın dizisi sonra geçersiz olabilir
+    // yol çağıranın dizisinde duruyor, sonradan kullanmayalım
     log_opts.log_file_path = NULL;
 
-    // dosya açılamasa da terminale yazmaya devam edilebilir
+    // dosya açılmasa bile terminale yazmaya devam
     log_ready = true;
 
     pthread_mutex_unlock(&log_mtx);
     return st;
 }
 
-// Kapanış satırını yazar, dosyayı kapatır ve bekleyen terminal çıktısını boşaltır.
 void logger_destroy(void)
 {
     pthread_mutex_lock(&log_mtx);
@@ -130,18 +118,13 @@ void logger_destroy(void)
     fflush(stdout);
     log_ready = false;
     pthread_mutex_unlock(&log_mtx);
-    // mutex statik olduğu için destroy edilmiyor, logger tekrar init edilebilir
 }
 
-// Bütün log satırlarının geçtiği ortak fonksiyon. Metin kilit alınmadan önce
-// hazırlanır, böylece mutex yalnızca yazma süresince tutulur.
+// printf gibi kullanılır. Mesaj kilitten önce hazırlanıyor, kilit kısa tutulsun diye.
 void logger_log(LogCategory category, const char *fmt, ...)
 {
     char msg[MAX_LINE_LEN];
     va_list ap;
-
-    if (fmt == NULL)
-        return;
 
     va_start(ap, fmt);
     vsnprintf(msg, sizeof(msg), fmt, ap);
@@ -149,7 +132,7 @@ void logger_log(LogCategory category, const char *fmt, ...)
 
     pthread_mutex_lock(&log_mtx);
     write_line(category, elapsed_sec(), msg);
-    // önemli olaylar program çökse bile dosyada kalsın
+    // program çökerse en azından bunlar dosyada kalsın
     if (category == LOG_KILITLENME || category == LOG_HATA) {
         fflush(stdout);
         if (log_file != NULL)
@@ -158,50 +141,47 @@ void logger_log(LogCategory category, const char *fmt, ...)
     pthread_mutex_unlock(&log_mtx);
 }
 
-// [URETIM] olayı: hangi üretici, hangi tampona, hangi öğeyi ekledi ve doluluk
+// üretim ve tüketim satırları, sonda tamponun doluluğu yazıyor
 void logger_log_produce(const char *thread_name, const char *buf_name,
                         int item, int cur_count, int capacity)
 {
     logger_log(LOG_URETIM, "%s -> %s : %d uretildi (tampon %d/%d)",
-               or_unknown(thread_name), or_unknown(buf_name), item, cur_count, capacity);
+               thread_name, buf_name, item, cur_count, capacity);
 }
 
-// [TUKETIM] olayı: hangi tüketici, hangi tampondan, hangi öğeyi aldı ve doluluk
 void logger_log_consume(const char *thread_name, const char *buf_name,
                         int item, int cur_count, int capacity)
 {
     logger_log(LOG_TUKETIM, "%s <- %s : %d tuketildi (tampon %d/%d)",
-               or_unknown(thread_name), or_unknown(buf_name), item, cur_count, capacity);
+               thread_name, buf_name, item, cur_count, capacity);
 }
 
-// [SENKRON] olayı: kilit alındı
 void logger_log_lock_acquired(const char *thread_name, const char *lock_name)
 {
     logger_log(LOG_SENKRON, "Is parcacigi %s, %s kilidini aldi",
-               or_unknown(thread_name), or_unknown(lock_name));
+               thread_name, lock_name);
 }
 
-// [SENKRON] olayı: kilit bırakıldı
 void logger_log_lock_released(const char *thread_name, const char *lock_name)
 {
     logger_log(LOG_SENKRON, "Is parcacigi %s, %s kilidini birakti",
-               or_unknown(thread_name), or_unknown(lock_name));
+               thread_name, lock_name);
 }
 
-// [KILITLENME] raporu: bekleme döngüsü, bloke iş parçacıkları ve kaynak çekişmesi
+// izleyici kilitlenme bulunca çağırıyor
 void logger_log_deadlock(const char *cycle_desc, const char *blocked_threads,
                          unsigned long contention_count)
 {
     char msg[MAX_LINE_LEN + 64];
     double t;
 
-    // dört satır arka arkaya çıksın diye kilidi bir kez alıyoruz
+    // dört satırın arasına başka log girmesin
     pthread_mutex_lock(&log_mtx);
     t = elapsed_sec();
     write_line(LOG_KILITLENME, t, "KILITLENME TESPIT EDILDI!");
-    snprintf(msg, sizeof(msg), "  Dongusel bekleme      : %s", or_unknown(cycle_desc));
+    snprintf(msg, sizeof(msg), "  Dongusel bekleme      : %s", cycle_desc);
     write_line(LOG_KILITLENME, t, msg);
-    snprintf(msg, sizeof(msg), "  Bloke is parcaciklari : %s", or_unknown(blocked_threads));
+    snprintf(msg, sizeof(msg), "  Bloke is parcaciklari : %s", blocked_threads);
     write_line(LOG_KILITLENME, t, msg);
     snprintf(msg, sizeof(msg), "  Kaynak cekismesi      : %lu", contention_count);
     write_line(LOG_KILITLENME, t, msg);
