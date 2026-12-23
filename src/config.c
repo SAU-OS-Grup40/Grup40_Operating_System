@@ -1,5 +1,7 @@
 // Yapılandırma dosyasını okur (A[22], t:20, P1>A, B>C3>A, P1:2 gibi satırlar).
 // Dosya iki kez taranıyor: ilkinde tamponlar, ikincisinde bağlantılar ve süreler.
+// Bir satırın üretici mi tüketici mi olduğu tampon adlarından anlaşıldığı için
+// önce bütün tamponların okunmuş olması gerekiyor.
 
 #include "config.h"
 
@@ -10,6 +12,7 @@
 
 // süresi yazılmamışsa kullanılan değer (ms)
 #define DEFAULT_INTERVAL_MS 10
+// kilitlenme izleyicisi kaç ms'de bir tarasın (dosyadan ayarlanmıyor)
 #define DEFAULT_MONITOR_MS  50
 
 // hatayı dosya adı ve satır numarasıyla yazar
@@ -29,6 +32,7 @@ static void remove_spaces(char *s)
 {
     char *w = s;
 
+    // s okuduğumuz yer, w yazdığımız yer; boşluklar atlanınca yazı sola kayıyor
     for (; *s != '\0'; s++) {
         if (!isspace((unsigned char)*s))
             *w++ = *s;
@@ -42,6 +46,7 @@ static bool valid_name(const char *s)
     size_t len = strlen(s);
     size_t i;
 
+    // uzun ad yapılardaki name dizisine sığmaz
     if (len == 0 || len >= MAX_NAME_LEN)
         return false;
     for (i = 0; i < len; i++) {
@@ -59,7 +64,9 @@ static bool parse_positive(const char *s, long *out)
 
     if (*s == '\0')
         return false;
+    // end sayının bittiği yeri gösterir, yazı orada bitmiyorsa fazladan karakter var
     v = strtol(s, &end, 10);
+    // üst sınır, sonradan int'e çevirirken taşma olmasın diye
     if (*end != '\0' || v <= 0 || v > 100000000L)
         return false;
     *out = v;
@@ -81,6 +88,7 @@ static ThreadConfig *get_thread(AppConfig *cfg, const char *name, int lineno)
         return NULL;
     }
 
+    // id dizideki sıra numarası, metrik ve kilitlenme modülleri de bunu kullanıyor
     t = &cfg->threads[cfg->thread_count];
     memset(t, 0, sizeof(*t));
     t->id = cfg->thread_count;
@@ -99,6 +107,7 @@ static OsStatus parse_buffer(AppConfig *cfg, char *line, int lineno)
     char *close = strchr(line, ']');
     long cap;
 
+    // ']' yoksa, ters sıradaysa ya da arkasında başka bir şey varsa satır bozuk
     if (close == NULL || close < open || close[1] != '\0') {
         parse_error(cfg, lineno, "tampon satiri A[22] biciminde olmali");
         return OS_ERR_CONFIG;
@@ -131,6 +140,7 @@ static OsStatus parse_buffer(AppConfig *cfg, char *line, int lineno)
 }
 
 // P1>A üretici, A>C1 tüketici, B>C3>A zincirli tüketici
+// İkinci taramada çağrılıyor, o sırada bütün tampon adları belli.
 static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
 {
     char *parts[3];
@@ -152,6 +162,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
         parts[n++] = p;
     }
 
+    // "P1>" gibi yarım satırda parçalardan biri boş kalıyor, burada yakalanıyor
     for (i = 0; i < n; i++) {
         if (!valid_name(parts[i])) {
             parse_error(cfg, lineno, "gecersiz ad '%s'", parts[i]);
@@ -180,6 +191,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
             return OS_ERR_CONFIG;
         }
     } else if (n == 3) {
+        // iki uç tampon, ortadaki iş parçacığı olmalı
         if (config_find_buffer_index(cfg, parts[0]) < 0 ||
             config_find_buffer_index(cfg, parts[2]) < 0) {
             parse_error(cfg, lineno, "zincirli tanimda iki uc da tanimli tampon olmali (B>C3>A)");
@@ -198,6 +210,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
         return OS_ERR_CONFIG;
     }
 
+    // süre satırı dosyada daha yukarıdaysa kaydı zaten açılmıştır
     t = get_thread(cfg, name, lineno);
     if (t == NULL)
         return OS_ERR_LIMIT;
@@ -213,6 +226,7 @@ static OsStatus parse_link(AppConfig *cfg, char *line, int lineno)
 }
 
 // İçinde ':' olan satırlar: t:20, deadlock_mode:on, recover:on ve P1:2 gibi süreler
+// pass kaçıncı tarama olduğu: genel ayarlar ilkinde, süreler ikincisinde okunuyor.
 static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
 {
     char *colon = strchr(line, ':');
@@ -223,6 +237,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
 
     *colon = '\0';
 
+    // t:20 -> deney 20 saniye sürecek
     if (strcmp(key, "t") == 0) {
         if (pass == 2)
             return OS_OK;
@@ -239,6 +254,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
         return OS_OK;
     }
 
+    // Deney 3'ün ayarları, on/off yerine 1/0 da yazılabilir
     if (strcmp(key, "deadlock_mode") == 0 || strcmp(key, "recover") == 0) {
         bool on;
 
@@ -252,6 +268,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
             parse_error(cfg, lineno, "%s icin on ya da off yazilmali", key);
             return OS_ERR_CONFIG;
         }
+        // ikisinden yalnız deadlock_mode 'd' ile başlıyor
         if (key[0] == 'd')
             cfg->deadlock_sim_mode = on;
         else
@@ -276,6 +293,7 @@ static OsStatus parse_setting(AppConfig *cfg, char *line, int pass, int lineno)
         return OS_ERR_CONFIG;
     }
 
+    // bağlantı satırı daha aşağıda olabilir, kayıt yoksa burada açılıyor
     t = get_thread(cfg, key, lineno);
     if (t == NULL)
         return OS_ERR_LIMIT;
@@ -297,6 +315,7 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     if (lineno == 1 && strncmp(line, "\xEF\xBB\xBF", 3) == 0)
         memmove(line, line + 3, strlen(line + 3) + 1);
 
+    // dosyadaki // ve sonrası açıklama, satırı orada kesiyoruz
     comment = strstr(line, "//");
     if (comment != NULL)
         *comment = '\0';
@@ -306,6 +325,7 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     if (line[0] == '\0')
         return OS_OK;
 
+    // '[' tampon satırı, '>' bağlantı, ':' ayar ya da süre
     if (strchr(line, '[') != NULL)
         return pass == 1 ? parse_buffer(cfg, line, lineno) : OS_OK;
     if (strchr(line, '>') != NULL)
@@ -313,6 +333,7 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     if (strchr(line, ':') != NULL)
         return parse_setting(cfg, line, pass, lineno);
 
+    // üçü de yoksa satır hatalı, ilk taramada söylemek yeterli
     if (pass == 1) {
         parse_error(cfg, lineno, "anlasilmayan satir: '%s'", line);
         return OS_ERR_CONFIG;
@@ -320,6 +341,7 @@ static OsStatus parse_line(AppConfig *cfg, char *line, int pass, int lineno)
     return OS_OK;
 }
 
+// her şeyi sıfırlar, izleyici aralığına varsayılan değeri koyar
 OsStatus config_init(AppConfig *cfg)
 {
     if (cfg == NULL)
@@ -331,6 +353,7 @@ OsStatus config_init(AppConfig *cfg)
 }
 
 // Dosyayı okuyup cfg'yi doldurur, ilk hatalı satırda durur
+// Bütün satırlar sorunsuz okunursa en sonda config_validate çağrılıyor.
 OsStatus config_load(const char *filepath, AppConfig *cfg)
 {
     FILE *fp;
@@ -353,6 +376,7 @@ OsStatus config_load(const char *filepath, AppConfig *cfg)
     for (pass = 1; pass <= 2 && st == OS_OK; pass++) {
         int lineno = 0;
 
+        // her tarama dosyanın başından başlasın
         rewind(fp);
         while (st == OS_OK && fgets(line, sizeof(line), fp) != NULL) {
             lineno++;
@@ -364,6 +388,7 @@ OsStatus config_load(const char *filepath, AppConfig *cfg)
             }
             st = parse_line(cfg, line, pass, lineno);
         }
+        // fgets dosya bitince de okuma hatasında da NULL döner, farkı ferror söylüyor
         if (st == OS_OK && ferror(fp)) {
             fprintf(stderr, "[HATA] %s okunurken hata olustu\n", filepath);
             st = OS_ERR_IO;
@@ -402,6 +427,7 @@ OsStatus config_validate(AppConfig *cfg)
         errors++;
     }
 
+    // ödevde en az 3 iş parçacığı isteniyor
     if (cfg->thread_count < MIN_REQUIRED_THREADS) {
         fprintf(stderr, "[HATA] En az %d is parcacigi gerekli, dosyada %d tane var\n",
                 MIN_REQUIRED_THREADS, cfg->thread_count);
@@ -415,6 +441,7 @@ OsStatus config_validate(AppConfig *cfg)
         bool need_out = t->role != THREAD_ROLE_CONSUMER;
 
         t->id = i;
+        // indeksi şimdiden buluyoruz ki deney sırasında ada göre arama yapılmasın
         t->in_buffer_idx = t->in_buffer[0] ? config_find_buffer_index(cfg, t->in_buffer) : -1;
         t->out_buffer_idx = t->out_buffer[0] ? config_find_buffer_index(cfg, t->out_buffer) : -1;
 
@@ -437,6 +464,7 @@ OsStatus config_validate(AppConfig *cfg)
     }
 
     // hiç üreticisi ya da tüketicisi olmayan tampon varsa uyar
+    // (hata saymıyoruz, deney çalışır ama karşı taraf sonunda hep bekler)
     if (errors == 0) {
         for (i = 0; i < cfg->buffer_count; i++) {
             int writers = 0, readers = 0, j;
@@ -471,6 +499,7 @@ int config_find_buffer_index(const AppConfig *cfg, const char *buf_name)
     return -1;
 }
 
+// aynısı iş parçacıkları için (P1, C3 ...)
 int config_find_thread_index(const AppConfig *cfg, const char *thread_name)
 {
     int i;
@@ -485,6 +514,7 @@ int config_find_thread_index(const AppConfig *cfg, const char *thread_name)
 }
 
 // okunan ayarları ekrana yazar
+// (deneyin hangi ayarla yapıldığı terminal çıktısının başında görünsün)
 void config_print(const AppConfig *cfg)
 {
     int i;

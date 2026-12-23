@@ -1,15 +1,18 @@
 // Performans ölçümleri: verim, bekleme ve bloke süreleri, CPU, kilitlenme sayısı.
 // Dizilerde indeks olarak doğrudan thread ve kaynak id'si kullanılıyor.
+// Sayaçları bütün iş parçacıkları artırdığı için hepsi mc->mtx ile korunuyor.
 
 #include "metrics.h"
 
 #include <string.h>
 
+// toplayıcı kurulu mu, id dizinin içinde mi
 static bool valid_thread(const MetricsCollector *mc, int id)
 {
     return mc != NULL && mc->initialized && id >= 0 && id < MAX_THREADS;
 }
 
+// aynı kontrol kilitler için
 static bool valid_resource(const MetricsCollector *mc, int id)
 {
     return mc != NULL && mc->initialized && id >= 0 && id < MAX_RESOURCES;
@@ -46,6 +49,7 @@ OsStatus metrics_init(MetricsCollector *mc)
     return OS_OK;
 }
 
+// Mutex'i yok eder, bundan sonra gelen kayıt çağrıları bir şey yapmadan dönüyor.
 void metrics_destroy(MetricsCollector *mc)
 {
     if (mc == NULL || !mc->initialized)
@@ -71,6 +75,7 @@ OsStatus metrics_register_thread(MetricsCollector *mc, int thread_id,
     t->thread_id = thread_id;
     t->role = role;
     str_copy_safe(t->name, sizeof(t->name), name);
+    // en büyük id + 1; döngüler buraya kadar gidip id'si -1 olanları atlıyor
     if (thread_id + 1 > mc->thread_count)
         mc->thread_count = thread_id + 1;
     pthread_mutex_unlock(&mc->mtx);
@@ -98,6 +103,7 @@ OsStatus metrics_register_resource(MetricsCollector *mc, int resource_id, const 
     return OS_OK;
 }
 
+// bir öğe tampona eklendi
 void metrics_record_produce(MetricsCollector *mc, int thread_id)
 {
     if (!valid_thread(mc, thread_id))
@@ -107,6 +113,7 @@ void metrics_record_produce(MetricsCollector *mc, int thread_id)
     pthread_mutex_unlock(&mc->mtx);
 }
 
+// bir öğe tampondan alındı
 void metrics_record_consume(MetricsCollector *mc, int thread_id)
 {
     if (!valid_thread(mc, thread_id))
@@ -129,6 +136,7 @@ void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_
         ThreadMetrics *t = &mc->threads[thread_id];
 
         t->lock_acquires++;
+        // kilit boşsa bekleme yok, süre yalnız çekişme olunca ekleniyor
         if (had_contention) {
             t->lock_wait_events++;
             t->total_lock_wait_ms += wait_ms;
@@ -145,6 +153,7 @@ void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_
             r->contention_events++;
             r->total_wait_ms += wait_ms;
         }
+        // bu kilitte aynı anda en çok kaç iş parçacığı bekledi
         if (current_waiters > r->peak_waiters)
             r->peak_waiters = current_waiters;
     }
@@ -152,6 +161,7 @@ void metrics_record_lock_wait(MetricsCollector *mc, int thread_id, int resource_
 }
 
 // dolu ya da boş tamponda beklenen süre
+// (tampon doluyken ekleyen, boşken alan bekler; bekleme bitince çağrılıyor)
 void metrics_record_buffer_block(MetricsCollector *mc, int thread_id, double block_ms)
 {
     ThreadMetrics *t;
@@ -168,6 +178,7 @@ void metrics_record_buffer_block(MetricsCollector *mc, int thread_id, double blo
     pthread_mutex_unlock(&mc->mtx);
 }
 
+// İzleyici yeni bir kilitlenme bulunca çağırıyor, süren kilitlenme bir kez sayılıyor.
 void metrics_record_deadlock(MetricsCollector *mc)
 {
     if (mc == NULL || !mc->initialized)
@@ -188,6 +199,7 @@ void metrics_record_recovery(MetricsCollector *mc, int thread_id)
 }
 
 // Sayaçları toplayıp verim ve ortalamaları hesaplar
+// Sayaçlar mutex altında toplanıyor, ortalamalar mutex bırakıldıktan sonra bulunuyor.
 OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *out)
 {
     double elapsed_ms, prod_wait = 0.0, cons_wait = 0.0, lock_wait = 0.0;
@@ -209,6 +221,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
     if (elapsed_ms > 0.0)
         out->cpu_usage_percent = out->cpu_time_ms / elapsed_ms * 100.0;
 
+    // iş parçacıklarının sayaçlarını sistem toplamına ekle
     for (i = 0; i < mc->thread_count; i++) {
         const ThreadMetrics *t = &mc->threads[i];
         double block;
@@ -236,6 +249,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
         }
     }
 
+    // çekişme sayısı kilitlerin kendi sayaçlarından toplanıyor
     for (i = 0; i < mc->resource_count; i++) {
         if (mc->resources[i].resource_id >= 0)
             out->total_contention_events += mc->resources[i].contention_events;
@@ -244,6 +258,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
     out->deadlock_count = mc->deadlock_count;
     pthread_mutex_unlock(&mc->mtx);
 
+    // verim saniyeye, kilitlenme sıklığı dakikaya göre; toplam verim = üretim + tüketim
     if (out->elapsed_sec > 0.0) {
         out->produce_throughput = out->total_produced / out->elapsed_sec;
         out->consume_throughput = out->total_consumed / out->elapsed_sec;
@@ -251,6 +266,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
         out->deadlocks_per_min = out->deadlock_count / (out->elapsed_sec / 60.0);
     }
     // bunlar iş parçacığı başına ortalama, kilit beklemesi ise olay başına
+    // (hiç olay yoksa bölme yapılmıyor, değer 0 kalıyor)
     if (producers > 0)
         out->avg_producer_wait_ms = prod_wait / producers;
     if (consumers > 0)
@@ -264,6 +280,7 @@ OsStatus metrics_compute_snapshot(MetricsCollector *mc, SystemMetricsSnapshot *o
 }
 
 // deney sonunda ekrana basılan özet
+// Önce sistemin geneli, sonra iş parçacığı ve kilit tabloları.
 void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
 {
     SystemMetricsSnapshot s;
@@ -291,6 +308,7 @@ void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
 
     pthread_mutex_lock(&mc->mtx);
 
+    // her iş parçacığı için bir satır
     printf("\n%-8s %-10s %9s %9s %10s %12s %12s %10s %9s\n",
            "Ad", "Tur", "Uretim", "Tuketim", "Kilit al.", "Kilit bek.", "Tampon blk.", "En uzun", "Kurtarma");
     printf("%-8s %-10s %9s %9s %10s %12s %12s %10s %9s\n",
@@ -306,6 +324,7 @@ void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
                t->max_block_ms, t->deadlock_recoveries);
     }
 
+    // her kilit için bir satır: kaç kez alındı, kaçında beklemek gerekti
     if (mc->resource_count > 0) {
         printf("\n%-8s %10s %10s %14s %14s\n", "Kaynak", "Alinma", "Cekisme", "Bekleme (ms)", "En cok bekl.");
         for (i = 0; i < mc->resource_count; i++) {
@@ -324,6 +343,7 @@ void metrics_print_summary(MetricsCollector *mc, const char *experiment_name)
 }
 
 // Sonuçları CSV'nin sonuna bir satır olarak ekler
+// Aynı dosyada birden çok deney alt alta durabiliyor.
 OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const char *experiment_name)
 {
     SystemMetricsSnapshot s;
@@ -352,6 +372,7 @@ OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const ch
         return OS_ERR_IO;
     }
 
+    // sütunların sırası SystemMetricsSnapshot'taki sırayla aynı
     if (need_header) {
         fprintf(fp, "experiment,elapsed_sec,cpu_time_ms,cpu_usage_percent,"
                     "total_produced,total_consumed,produce_throughput,consume_throughput,"
@@ -368,6 +389,7 @@ OsStatus metrics_export_csv(MetricsCollector *mc, const char *csv_path, const ch
             s.total_thread_block_ms, s.avg_thread_block_ms, s.max_thread_block_ms,
             s.total_contention_events, s.deadlock_count, s.deadlocks_per_min);
 
+    // yazılanlar dosyaya burada geçiyor, disk doluysa hata burada çıkar
     if (fclose(fp) != 0) {
         fprintf(stderr, "[HATA] CSV dosyasina yazilamadi: %s\n", csv_path);
         return OS_ERR_IO;

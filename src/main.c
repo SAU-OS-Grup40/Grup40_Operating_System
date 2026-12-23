@@ -1,5 +1,7 @@
 // Ana program: ayarları okur, iş parçacıklarını başlatır, t saniye sonra
 // hepsini durdurup sonuçları yazar.
+// Sıra: komut satırı ve ayar dosyası, log ve metrikler, tamponlar, izleyici ve
+// iş parçacıkları, bekleme, kapanış, özet ve CSV.
 
 #include "config.h"
 #include "logger.h"
@@ -15,10 +17,12 @@
 #include <string.h>
 #include <time.h>
 
+// komut satırında verilmezse kullanılan dosyalar
 #define DEFAULT_CONFIG "configs/ornek_pdf.cfg"
 #define DEFAULT_CSV    "outputs/metrikler.csv"
 
 // komut satırı seçenekleri
+// (log_path ve name verilmezse NULL kalıyor, main varsayılanı kendisi buluyor)
 typedef struct {
     const char *config_path;
     const char *log_path;
@@ -32,12 +36,15 @@ typedef struct {
 // Ctrl+C'ye basılınca 1 olur
 static volatile sig_atomic_t interrupted = 0;
 
+// Yalnız bayrağı kaldırır, kapanışı main yapıyor. Sinyal fonksiyonunun içinde
+// log yazmak ya da kilit almak güvenli değil.
 static void on_sigint(int sig)
 {
     (void)sig;
     interrupted = 1;
 }
 
+// -h verilince ya da seçenek hatalı olunca yazılan yardım
 static void usage(const char *prog)
 {
     printf("Kullanim: %s [yapilandirma.cfg] [secenekler]\n", prog);
@@ -52,6 +59,7 @@ static void usage(const char *prog)
 }
 
 // yardım istenirse 1, hatalı seçenekte -1 döner
+// Sorun yoksa 0. '-' ile başlamayan değer ayar dosyasının yolu sayılıyor.
 static int parse_args(int argc, char **argv, Options *o)
 {
     int i;
@@ -72,6 +80,7 @@ static int parse_args(int argc, char **argv, Options *o)
         } else if (strcmp(a, "--sessiz") == 0) {
             o->quiet = true;
         } else if (strcmp(a, "--log") == 0 || strcmp(a, "--csv") == 0 || strcmp(a, "--ad") == 0) {
+            // bu üçünün arkasından bir değer gelmeli
             if (i + 1 >= argc) {
                 fprintf(stderr, "%s seceneginden sonra bir deger gerekli\n", a);
                 return -1;
@@ -93,6 +102,7 @@ static int parse_args(int argc, char **argv, Options *o)
 }
 
 // yoldan klasörü ve uzantıyı atar, deney adı olarak dosya adı kalır
+// configs/deney1_dusuk_yuk.cfg -> deney1_dusuk_yuk
 static void name_from_path(const char *path, char *out, size_t size)
 {
     const char *base = path;
@@ -109,6 +119,8 @@ static void name_from_path(const char *path, char *out, size_t size)
         *dot = '\0';
 }
 
+// Kurulumun ortasında hata çıkarsa goto ile sondaki temizliğe geçiliyor,
+// o ana kadar açılanlar yine kapatılıyor.
 int main(int argc, char **argv)
 {
     Options opt;
@@ -123,12 +135,14 @@ int main(int argc, char **argv)
     atomic_bool stop_flag;
     char exp_name[MAX_NAME_LEN];
     char log_path[MAX_PATH_LEN];
+    // kurulan tampon ve başlayan iş parçacığı sayısı, kapanışta o kadarı kapatılıyor
     int buffers_ready = 0, started = 0;
     int exit_code = 1;
     int i, rc;
     unsigned int seed;
     double run_start;
 
+    // 1) komut satırı ve ayar dosyası
     rc = parse_args(argc, argv, &opt);
     if (rc != 0) {
         usage(argv[0]);
@@ -146,6 +160,7 @@ int main(int argc, char **argv)
         cfg.recover_on_deadlock = true;
     config_print(&cfg);
 
+    // deney adı özette, CSV'de ve varsayılan log yolunda kullanılıyor
     if (opt.name != NULL)
         str_copy_safe(exp_name, sizeof(exp_name), opt.name);
     else
@@ -156,12 +171,15 @@ int main(int argc, char **argv)
     else
         snprintf(log_path, sizeof(log_path), "outputs/%s_log.txt", exp_name);
 
+    // 2) log ve metrikler
+    // --sessiz yalnız terminali kısıyor, log dosyasına her satır yazılıyor
     memset(&lopt, 0, sizeof(lopt));
     lopt.log_file_path = log_path;
     lopt.console_enabled = true;
     lopt.log_ops_to_console = !opt.quiet;
     lopt.log_sync_to_console = !opt.quiet;
     lopt.start_time_ms = get_monotonic_ms();
+    // log dosyası açılmasa da deney yapılabilir, o yüzden çıkmıyoruz
     if (logger_init(&lopt) != OS_OK)
         fprintf(stderr, "Uyari: log dosyasi acilamadi, loglar yalnizca terminale yazilacak.\n");
 
@@ -174,6 +192,7 @@ int main(int argc, char **argv)
         goto end_metrics;
     }
 
+    // 3) tamponlar ve kilitleri
     // kilidin kaynak numarası tamponun indeksiyle aynı (R_A = 0, R_B = 1)
     for (i = 0; i < cfg.buffer_count; i++) {
         BufferConfig *b = &cfg.buffers[i];
@@ -183,17 +202,22 @@ int main(int argc, char **argv)
             goto end_buffers;
         }
         buffers_ready++;
+        // metrikler bu kilitteki çekişmeyi sayıyor, izleyici döngü arıyor
         metrics_register_resource(&mc, i, buffers[i].lock.name);
         deadlock_register_resource(&dd, i, buffers[i].lock.name, RES_KIND_LOCK, &buffers[i].lock);
     }
 
+    // 4) iş parçacıkları: önce kaydediliyor, sonra izleyiciyle birlikte başlatılıyor
     for (i = 0; i < cfg.thread_count; i++) {
         ThreadConfig *t = &cfg.threads[i];
 
         metrics_register_thread(&mc, t->id, t->name, t->role);
+        // izleyici kimin hangi tampondan alıp hangisine yazdığını buradan öğreniyor
         deadlock_register_thread(&dd, t->id, t->name, t->role, t->in_buffer_idx, t->out_buffer_idx);
     }
 
+    // pthread_create tek işaretçi alıyor, o yüzden her iş parçacığının bilgisi bir
+    // yapıda. Yapılar iş parçacıkları bitene kadar gerekli, en sonda free ediliyor.
     pargs = safe_calloc((size_t)cfg.thread_count, sizeof(*pargs));
     cargs = safe_calloc((size_t)cfg.thread_count, sizeof(*cargs));
     if (pargs == NULL || cargs == NULL)
@@ -205,8 +229,10 @@ int main(int argc, char **argv)
         goto end_buffers;
     }
 
+    // true olunca bütün iş parçacıkları döngüsünden çıkıyor
     atomic_init(&stop_flag, false);
     signal(SIGINT, on_sigint);
+    // rand() ortak durum kullanıyor, onun yerine her iş parçacığına ayrı tohum veriliyor
     seed = (unsigned int)time(NULL);
 
     logger_log(LOG_BILGI, "Simulasyon basladi: %d tampon, %d is parcacigi, %u sn",
@@ -215,6 +241,7 @@ int main(int argc, char **argv)
     for (i = 0; i < cfg.thread_count; i++) {
         ThreadConfig *t = &cfg.threads[i];
 
+        // zincirli tüketici de tüketici fonksiyonuyla çalışıyor, farkı çıkış tamponu
         if (t->role == THREAD_ROLE_PRODUCER) {
             pargs[i].config = t;
             pargs[i].out_buffer = &buffers[t->out_buffer_idx];
@@ -234,6 +261,7 @@ int main(int argc, char **argv)
             cargs[i].seed = seed + (unsigned int)i * 7919u;
             rc = pthread_create(&tids[i], NULL, consumer_thread_func, &cargs[i]);
         }
+        // biri bile başlamazsa deney yapılmıyor, başlayanlar aşağıda durduruluyor
         if (rc != 0) {
             logger_log(LOG_HATA, "%s icin pthread_create basarisiz (kod %d)", t->name, rc);
             break;
@@ -241,6 +269,7 @@ int main(int argc, char **argv)
         started++;
     }
 
+    // 5) süre dolana ya da Ctrl+C gelene kadar bekle
     if (started == cfg.thread_count) {
         // tek seferde uyursak Ctrl+C geç fark ediliyor
         run_start = get_monotonic_ms();
@@ -253,6 +282,7 @@ int main(int argc, char **argv)
         exit_code = 0;
     }
 
+    // 6) kapanış: önce bayrak, sonra bekleyenleri uyandırma, sonra join
     // tamponda bekleyenler uyandırılmazsa join takılır
     atomic_store(&stop_flag, true);
     for (i = 0; i < buffers_ready; i++)
@@ -262,11 +292,13 @@ int main(int argc, char **argv)
     deadlock_stop_monitor(&dd);
     logger_log(LOG_BILGI, "Tum is parcaciklari sonlandi");
 
+    // 7) sonuçlar: bütün iş parçacıkları durdu, sayaçlar artık değişmiyor
     metrics_print_summary(&mc, exp_name);
     if (metrics_export_csv(&mc, opt.csv_path, exp_name) == OS_OK)
         printf("Metrikler %s dosyasina eklendi, log: %s\n", opt.csv_path, log_path);
 
 // hata olursa da buraya atlanıyor
+// Temizlik kurulumun tersi sırayla, yalnız kurulmuş tamponlar siliniyor.
 end_buffers:
     free(pargs);
     free(cargs);
