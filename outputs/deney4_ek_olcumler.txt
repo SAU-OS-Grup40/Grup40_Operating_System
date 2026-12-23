@@ -1,0 +1,51 @@
+Deney        : deney4
+Komut        : ./sim configs/deney4_darbogaz.cfg  --sessiz --ad deney4 --log outputs/deney4_log.txt --csv outputs/deney4.csv
+Tarih        : 2026-12-23 19:23:22
+Cikis kodu   : 0 (60 sn)
+Kaynak       : 85734b5
+
+Tespit edilen kilitlenme (log)      : 0
+  kilit duzeyi / tampon duzeyi      : 0 / 0
+Kurtarma (kurban iptali, log)       : 0
+Kurtarilamayan (tampon duzeyi)      : 0
+Tespit suresi                       : olcum yok
+Tampon bloke analizi satiri         : 0
+
+Ozet tablolari (outputs/deney4_cikti.txt sonundan):
+==================== PERFORMANS OZETI: deney4 ====================
+Gecen sure                 : 60.12 sn
+Uretilen / tuketilen oge   : 3698 / 3698
+Verim (uretim)             : 61.51 oge/sn
+Verim (tuketim)            : 61.51 oge/sn
+Verim (toplam islem)       : 123.02 islem/sn
+Ort. bekleme (uretici)     : 45.85 ms
+Ort. bekleme (tuketici)    : 54077.44 ms
+Ort. kilit bekleme (olay)  : 0.083 ms
+Toplam bloke suresi        : 540957.84 ms
+Ort. bloke (is parcacigi)  : 38639.85 ms
+En uzun tek bloke          : 315.97 ms
+CPU kullanimi              : 0.94 % (CPU suresi 562 ms)
+Kaynak cekismesi           : 5050
+Kilitlenme sayisi          : 0 (0.00 / dk)
+
+Ad       Tur           Uretim   Tuketim  Kilit al.   Kilit bek.  Tampon blk.    En uzun  Kurtarma
+                                                           (ms)         (ms)       (ms)          
+P1       Uretici          924         0        924        31.61         0.00       0.33         0
+P2       Uretici          925         0        925        49.71         0.00       0.28         0
+P3       Uretici          925         0        925        46.71         0.00       0.31         0
+P4       Uretici          924         0        924        55.38         0.00       0.30         0
+C1       Tuketici           0       372        745        20.79     54037.10     188.11         0
+C2       Tuketici           0       374        749        23.12     53964.51     191.77         0
+C3       Tuketici           0       368        733        23.64     54089.99     315.97         0
+C4       Tuketici           0       365        728        24.71     54120.68     185.41         0
+C5       Tuketici           0       370        743        23.33     54040.15     244.22         0
+C6       Tuketici           0       365        730        25.12     54163.77     266.77         0
+C7       Tuketici           0       371        744        24.71     54039.76     314.23         0
+C8       Tuketici           0       376        748        21.79     53926.62     189.30         0
+C9       Tuketici           0       372        742        23.42     54012.74     300.41         0
+C10      Tuketici           0       365        733        26.46     54142.02     186.21         0
+
+Kaynak       Alinma    Cekisme   Bekleme (ms)   En cok bekl.
+R_A           11093       5050         420.49              4
+
+Metrikler outputs/deney4.csv dosyasina eklendi, log: outputs/deney4_log.txt
