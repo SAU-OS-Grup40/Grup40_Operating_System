@@ -21,7 +21,7 @@
 | **Ders** | İşletim Sistemleri (2026–2027 Güz) |
 | **Grup Adı** | Grup 40 |
 | **Teslim Tarihi** | 27.12.2026 |
-| **GitHub Deposu** | `SAU-OS-Grup40 / Grup40_Operating_System` |
+| **GitHub Deposu** | https://github.com/SAU-OS-Grup40/Grup40_Operating_System |
 
 **Grup Üyeleri**
 

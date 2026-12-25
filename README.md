@@ -1,5 +1,7 @@
 # Grup 40 - Üretici/Tüketici ve Kilitlenme Simülasyonu
 
+**GitHub Deposu:** https://github.com/SAU-OS-Grup40/Grup40_Operating_System
+
 Sakarya Üniversitesi İşletim Sistemleri dersi grup projesi. Program üretici-tüketici
 problemini pthread ile çalıştırıyor. Tamponlar ve iş parçacıkları yapılandırma
 dosyasından okunuyor. Çalışırken kilitlenme (deadlock) olup olmadığına bakılıyor,
